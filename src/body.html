@@ -1,0 +1,190 @@
+</style>
+</head>
+<body>
+<header>
+ <div class="band"><div class="in">
+  <h1>Bridge-avond</h1>
+  <p>Dertien lesspellen met vragen, spelen tegen computertegenstanders, analyse na afloop, bieden met de computer en een wedstrijd met dezelfde spellen voor iedereen.</p>
+  <nav aria-label="Onderdelen">
+   <a href="#lessen">Lessen</a><a href="#spelen">Vrij spelen</a><a href="#wedstrijd">Wedstrijd</a><a href="#bieden">Bieden</a><a href="#avond">De avond</a>
+  </nav>
+ </div></div>
+</header>
+
+<main>
+<section id="v-play" class="band"><div class="in">
+ <div id="lestop" class="top">
+  <div class="chips" id="chips" role="group" aria-label="Kies een lesspel"></div>
+ </div>
+ <div id="vrijtop" class="top" hidden>
+  <div><h2>Vrij spelen</h2><p class="sm" style="margin:0" id="vrijuitleg"></p></div>
+  <div class="sets" id="vrijsets"></div>
+ </div>
+ <div id="wedtop" hidden></div>
+ <div class="play" id="playgrid">
+  <div><div class="felt" id="felt" aria-live="polite"></div></div>
+  <div>
+   <div class="panel" id="status"></div>
+   <div class="lesinfo" id="lesinfo"></div>
+  </div>
+ </div>
+ <div id="wedboard" class="wedboard" hidden></div>
+</div></section>
+
+<section id="v-bieden" class="band" hidden><div class="in">
+ <h2>Bieden in het kort</h2>
+ <p>Een eenvoudig systeem met vijfkaart hoog en 1SA met 15–17 punten, zoals de meeste beginnerscursussen in Nederland het leren. Genoeg om mee te beginnen. Stayman en transfers komen later.</p>
+ <div class="two">
+  <div>
+   <h3>Punten tellen</h3>
+   <div class="pts"><div><b>4</b><span>aas</span></div><div><b>3</b><span>heer</span></div><div><b>2</b><span>vrouw</span></div><div><b>1</b><span>boer</span></div></div>
+   <p>Er zitten 40 punten in het spel, gemiddeld 10 per speler. Een <strong>fit</strong> is een kleur waarvan jij en je partner samen 8 of meer kaarten hebben: die kleur wordt troef. Een <strong>evenwichtige</strong> hand heeft de verdeling 4-3-3-3, 4-4-3-2 of 5-3-3-2.</p>
+   <h3>Hoe hoog?</h3>
+   <table>
+    <thead><tr><th>Samen punten</th><th>Contract</th></tr></thead>
+    <tbody>
+     <tr><td>Minder dan 25</td><td>Deelscore: 1SA, of 2 in je fit</td></tr>
+     <tr><td>25 of meer</td><td>Manche: <strong>3SA</strong>, of <strong>4<span class="rd">♥</span></strong> / <strong>4♠</strong> met een fit</td></tr>
+     <tr><td>29 of meer, fit in een lage kleur</td><td>Manche: <strong>5♣</strong> / <strong>5<span class="rd">♦</span></strong> (3SA is vaak makkelijker)</td></tr>
+     <tr><td>33 of meer</td><td>Klein slem: <strong>6</strong>, 12 slagen</td></tr>
+     <tr><td>37 of meer</td><td>Groot slem: <strong>7</strong>, alle 13 slagen</td></tr>
+    </tbody>
+   </table>
+  </div>
+  <div>
+   <h3>Openen</h3>
+   <table>
+    <thead><tr><th>Je hebt</th><th>Je opent</th></tr></thead>
+    <tbody>
+     <tr><td>Minder dan 12 punten, geen zwakke opening</td><td><strong>Pas</strong></td></tr>
+     <tr><td>15–17, evenwichtig, geen vijfkaart hoog</td><td><strong>1SA</strong></td></tr>
+     <tr><td>20–21, evenwichtig</td><td><strong>2SA</strong></td></tr>
+     <tr><td>12+ met 5+ schoppen of harten</td><td><strong>1♠</strong> of <strong>1<span class="rd">♥</span></strong>, de langste; met 5-5 de schoppen</td></tr>
+     <tr><td>12+ zonder vijfkaart hoog</td><td><strong>1<span class="rd">♦</span></strong> of <strong>1♣</strong>, de langste; met 3-3 1♣, met 4-4 1<span class="rd">♦</span></td></tr>
+     <tr><td>22 of meer</td><td><strong>2♣</strong>: sterk. Partner mag niet passen en biedt 2<span class="rd">♦</span> als hij weinig heeft</td></tr>
+     <tr><td>6–10, zes <span class="rd">♦</span>, <span class="rd">♥</span> of ♠ met 2+ honneurs</td><td><strong>2<span class="rd">♦</span></strong>, <strong>2<span class="rd">♥</span></strong> of <strong>2♠</strong>: zwak</td></tr>
+     <tr><td>6–10, zeven kaarten met 2+ honneurs</td><td><strong>3</strong> in die kleur: zwak</td></tr>
+    </tbody>
+   </table>
+   <h3>Antwoorden</h3>
+   <table>
+    <thead><tr><th>Partner opent 1<span class="rd">♥</span> of 1♠, jij hebt</th><th>Je antwoordt</th></tr></thead>
+    <tbody>
+     <tr><td>0–5 punten</td><td><strong>Pas</strong></td></tr>
+     <tr><td>3+ kaarten in partners kleur</td><td>6–9: <strong>2</strong> · 10–12: <strong>3</strong> · 13+: <strong>4</strong> in die kleur</td></tr>
+     <tr><td>Na 1<span class="rd">♥</span>: vier schoppen, 6+</td><td><strong>1♠</strong></td></tr>
+     <tr><td>Geen steun, 6–9</td><td><strong>1SA</strong></td></tr>
+     <tr><td>Geen steun, 10+</td><td>Je langste kleur op <strong>2-niveau</strong></td></tr>
+    </tbody>
+   </table>
+   <table>
+    <thead><tr><th>Partner opent 1SA, jij hebt</th><th>Je antwoordt</th></tr></thead>
+    <tbody>
+     <tr><td>0–7 punten</td><td><strong>Pas</strong></td></tr>
+     <tr><td>8–9 punten</td><td><strong>2SA</strong>: partner past met 15, biedt 3SA met 16–17</td></tr>
+     <tr><td>10–15 punten</td><td><strong>3SA</strong></td></tr>
+     <tr><td>10+ met zes harten of schoppen</td><td><strong>4<span class="rd">♥</span></strong> of <strong>4♠</strong></td></tr>
+    </tbody>
+   </table>
+   <table>
+    <thead><tr><th>Partner opent zwak, jij hebt</th><th>Je antwoordt</th></tr></thead>
+    <tbody>
+     <tr><td>Geen steun, minder dan 16</td><td><strong>Pas</strong></td></tr>
+     <tr><td>3+ steun, weinig punten</td><td><strong>3</strong> in partners kleur: zo krijgt de tegenpartij minder ruimte</td></tr>
+     <tr><td>3+ steun na 2<span class="rd">♥</span> of 2♠, 16+</td><td>Manche: <strong>4<span class="rd">♥</span></strong> of <strong>4♠</strong></td></tr>
+     <tr><td>16+ zonder steun</td><td><strong>2SA</strong>: een vraagbod, komt later</td></tr>
+    </tbody>
+   </table>
+   <p class="sm">Opent partner 1♣ of 1<span class="rd">♦</span>, dan bied je met 6+ punten eerst een vierkaart hoog op 1-niveau. Heb je die niet, dan bied je 1SA met 6–9.</p>
+  </div>
+ </div>
+ <h2 style="margin-top:28px">Als de tegenpartij meebiedt</h2>
+ <p>Een doublet is hier geen strafdoublet. Het betekent: "partner, kies jij een kleur". Welk doublet het is, hangt af van wie er opende. Opende de tegenpartij, dan is het een <strong>informatiedoublet</strong>. Opende je partner en kwam de tegenpartij ertussen, dan is het een <strong>negatief doublet</strong>.</p>
+ <div class="two">
+  <div>
+   <h3>Informatiedoublet: de tegenpartij opent</h3>
+   <table>
+    <thead><tr><th>Je hebt</th><th>Je biedt</th></tr></thead>
+    <tbody>
+     <tr><td>15–18, evenwichtig, stopper in hun kleur</td><td><strong>1SA</strong></td></tr>
+     <tr><td>Een vijfkaart met 2+ honneurs, tot 16 punten</td><td><strong>Volgbod</strong> in die kleur: op 1-niveau met 8+, op 2-niveau met 10+</td></tr>
+     <tr><td>12+, hooguit twee kaarten in hun kleur, 3+ in alle andere kleuren</td><td><strong>Doublet</strong></td></tr>
+     <tr><td>17 of meer</td><td><strong>Doublet</strong>, daarna je eigen kleur</td></tr>
+     <tr><td>Anders</td><td><strong>Pas</strong></td></tr>
+    </tbody>
+   </table>
+   <table>
+    <thead><tr><th>Partner doubleert, jij hebt</th><th>Je antwoordt</th></tr></thead>
+    <tbody>
+     <tr><td>0–8 punten</td><td>Je langste kleur zo laag mogelijk, liefst een hoge kleur. Ook met 0 punten: passen mag niet</td></tr>
+     <tr><td>9–11 punten</td><td>Je langste kleur met een <strong>sprong</strong></td></tr>
+     <tr><td>12 of meer</td><td>Manche in je kleur, of <strong>3SA</strong> met een stopper</td></tr>
+    </tbody>
+   </table>
+   <p class="sm">Biedt de speler tussen jullie in zelf iets, dan hoeft partner niet meer te bieden.</p>
+  </div>
+  <div>
+   <h3>Negatief doublet: partner opent, de tegenpartij komt ertussen</h3>
+   <table>
+    <thead><tr><th>Bieding</th><th>Jouw doublet belooft 6+ punten en</th></tr></thead>
+    <tbody>
+     <tr><td>1♣ of 1<span class="rd">♦</span>, dan (1<span class="rd">♥</span>)</td><td>Precies vier schoppen. Met vijf bied je zelf 1♠</td></tr>
+     <tr><td>1♣ of 1<span class="rd">♦</span>, dan (1♠)</td><td>Vier of meer harten</td></tr>
+     <tr><td>1<span class="rd">♥</span>, dan (1♠)</td><td>Geen hartensteun, wel 4+ ruiten en 4+ klaveren</td></tr>
+    </tbody>
+   </table>
+   <p>Past het niet, dan bied je gewoon. Steun partner met 3+ kaarten in zijn hoge kleur, bied 1SA met 6–9 punten en een stopper in hun kleur, of pas met minder dan 6.</p>
+   <p class="sm">Na het doublet biedt de opener de beloofde kleur als hij er vier van heeft. Anders biedt hij SA of zijn eigen kleur opnieuw. Speel het negatief doublet tot en met 2♠.</p>
+  </div>
+ </div>
+ <h2 style="margin-top:28px">Oefenen</h2>
+ <div class="panel noprint" id="quiz"></div>
+</div></section>
+
+<section id="v-avond" class="band" hidden><div class="in">
+ <div class="two">
+  <div>
+   <h2>Het programma</h2>
+   <ol class="steps">
+    <li><b>De basis (20 minuten)</b>Slagen, kleur bekennen, troef, leider en dummy, punten tellen.</li>
+    <li><b>Vijf lesspellen (90 minuten)</b>Neem de eerste avond spel 1, 3, 5, 7 en 9: vaste slagen, ontwikkelen, snijden, verliezers tellen en een speelplan. Speel elk spel eerst met open kaarten en stop na de uitkomst voor de vragen. Speel het daarna nog eens dicht en kijk naar de analyse. Laat de rol van leider rouleren.</li>
+    <li><b>Pauze (15 minuten)</b></li>
+    <li><b>Bieden (45 minuten)</b>Punten tellen, openen en antwoorden met het spiekbriefje onder Bieden. Gebruik de oefening daar als quiz. Zwakke openingen en doubletten kun je bewaren voor een tweede avond.</li>
+    <li><b>Wedstrijd of vrij spelen (de rest)</b>Speel een korte wedstrijd van vier spellen: iedereen dezelfde spellen, en de uitslag laat zien wie het beste speelde. Of schud en speel minibridge met de kaarten op tafel.</li>
+   </ol>
+   <p class="sm">Voor een tweede avond: de andere lesspellen, waaronder twee waarin je verdedigt (spel 12 en 13), zwakke openingen en doubletten, en vrij spelen met bieden.</p>
+   <h2>Spelregels in het kort</h2>
+   <ul>
+    <li>Vier spelers, twee paren: Noord-Zuid tegen Oost-West. Partners zitten tegenover elkaar.</li>
+    <li>Iedereen krijgt 13 kaarten. Elke ronde speelt ieder één kaart, met de klok mee: dat is een <strong>slag</strong>.</li>
+    <li>Je moet <strong>kleur bekennen</strong>: speel dezelfde kleur als de eerste kaart als je die hebt. Anders mag je elke kaart spelen.</li>
+    <li>De hoogste kaart in de gevraagde kleur wint, tenzij er een <strong>troef</strong> ligt: dan wint de hoogste troef. In <strong>Sans Atout (SA)</strong> is er geen troef.</li>
+    <li>Wie de slag wint, komt uit voor de volgende slag.</li>
+    <li>Het <strong>contract</strong> zegt hoeveel slagen je moet halen: 6 plus het getal. 3SA is 9 slagen, 4<span class="rd">♥</span> is 10 slagen.</li>
+    <li>De speler links van de leider komt uit. Daarna legt de partner van de leider zijn kaarten open: de <strong>dummy</strong>. De leider speelt beide handen.</li>
+   </ul>
+  </div>
+  <div>
+   <h2>Minibridge</h2>
+   <p>Zo speel je zonder bieden, de eerste avond.</p>
+   <ol class="steps">
+    <li><b>Tel je punten</b>Iedereen zegt ze hardop.</li>
+    <li><b>Het sterkste paar speelt</b>Wie in dat paar de meeste punten heeft, wordt leider. Gelijk? Opnieuw delen.</li>
+    <li><b>De dummy gaat open</b>De partner van de leider legt zijn kaarten meteen op tafel.</li>
+    <li><b>De leider kiest het contract</b>Met de tabel 'Hoe hoog?' onder Bieden.</li>
+    <li><b>Spelen</b>Links van de leider komt uit. Tel na de uitkomst eerst je slagen, dan pas spelen.</li>
+   </ol>
+  </div>
+ </div>
+</div></section>
+
+<section class="band felt-band" id="v-sheets" hidden><div class="in">
+ <div class="top">
+  <div><h2>Verdeelbladen</h2><p class="sm" style="margin:0">Leg voor elk lesspel de kaarten klaar volgens het blad. Afdrukken: open de pagina in een eigen tabblad en gebruik Cmd/Ctrl + P.</p></div>
+  <button class="btn noprint" data-a="copy" id="copybtn">Kopieer als tekst</button>
+ </div>
+ <div class="sheets" id="sheets"></div>
+</div></section>
+</main>
+
+<footer class="band"><div class="in">De computer heeft twee sterktes. Beginner speelt met vaste vuistregels: tweede hand laag, derde hand hoog, een honneur dekken, kleur van partner terugspelen. Sterk rekent bij elke kaart een paar dozijn verdelingen door die passen bij wat hij weet, en kiest de kaart die gemiddeld het beste uitpakt. De analyse na het spel gebruikt de open-source rekenmodule DDS van Bo Haglund.</div></footer>

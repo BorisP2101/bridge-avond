@@ -1,0 +1,10 @@
+import fs from 'fs';
+const r=f=>fs.readFileSync(new URL(f,import.meta.url),'utf8');
+let head=r('head.html'),main=r('main.js');
+const meta='Een lesomgeving om bridge te leren met dertien oefenspellen: vaste slagen tellen, hoog van de korte kant, slagen ontwikkelen, lengteslagen, snijden, naar de heer toe spelen, verliezers tellen, troef trekken, een speelplan maken, ophouden, overgangen bewaren, uitkomen en derde hand hoog in de verdediging, elk met vragen en antwoorden. Je speelt aan een groene kaarttafel tegen computertegenstanders van twee sterktes, als leider of als verdediger. Na elk spel volgt een analyse met de DDS-rekenmodule die laat zien welke kaarten een slag kostten. Vrij spelen kan als minibridge of met bieden tegen de computer. Een wedstrijdmodus geeft iedereen dezelfde spellen, met scores en matchpunten. Verder een biedoefening, een spiekbriefje voor een eenvoudig vijfkaart-hoog biedsysteem met zwakke openingen, informatiedoublet en negatief doublet, een avondprogramma en verdeelbladen.';
+head=head.replace(/<meta name="claude:search" content="[^"]*">/,`<meta name="claude:search" content="${meta}">`);
+main=main.replace('/* ---------- toestand ---------- */',r('quiz.js')+'\n/* ---------- toestand ---------- */');
+const out=head+r('extra.css')+r('body.html')+`\n<script type="text/plain" id="wsrc">\n${r('worker.js')}</script>\n<script>\n${main}</script>\n</body>\n</html>\n`;
+if(/<\/script/i.test(r('worker.js'))||/<\/script/i.test(main))throw new Error('script-einde in bron');
+fs.writeFileSync(new URL('../index.html',import.meta.url),out);
+console.log('ok',out.length);
