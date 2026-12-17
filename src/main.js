@@ -131,6 +131,7 @@ const userSeats=g=>side(g.decl)===side(g.me)?[g.decl,g.dummy]:[g.me];
 const ctl=(g,p)=>userSeats(g).includes(p);
 const dummyUp=g=>g.played.length>0||side(g.decl)===side(g.me);
 const visible=(g,p)=>g.phase==='auction'?p===g.me:(ctl(g,p)||g.open||g.done||p===g.me||(p===g.dummy&&dummyUp(g)));
+const needOf=g=>g.need??6+g.level,totOf=g=>g.orig[0].length;
 const userTurn=g=>g.phase==='play'&&!g.done&&g.trick.length<4&&ctl(g,g.turn);
 
 /* ---------- regelbots ---------- */
@@ -229,13 +230,14 @@ function simInput(g,p){
  H[kn]=g.hands[kn];H[p]=g.hands[p];if(dummyUp(g)||side(kn)===side(g.decl))H[g.dummy]=g.hands[g.dummy];
  const unk=[0,1,2,3].filter(q=>!H[q]),voids=[[],[],[],[]],playedBy=[[],[],[],[]];
  g.seq.forEach((x,i)=>{playedBy[x.p].push(x.c);const ld=g.seq[i-(i%4)].c;if(i%4&&x.c.s!==ld.s&&!voids[x.p].includes(ld.s))voids[x.p].push(ld.s);});
- const need=6+g.level,won=side(p)===0?g.ns:g.ew;
- const goal=side(p)===side(g.decl)?need-won:(14-need)-won;
+ const need=needOf(g),won=side(p)===0?g.ns:g.ew;
+ const goal=side(p)===side(g.decl)?need-won:(totOf(g)+1-need)-won;
  const wed=g.kind==='wed';
  return{op:'sim',H,unk,counts:g.hands.map(h=>h.length),voids,playedBy,played:g.played.slice(),ranges:rangesOf(g),T:g.trump,
   first:g.trick.length?g.trick[0].p:p,table:g.trick.map(x=>x.c),goal,n:wed?12:24,ms:wed?60000:1400,seed:hash(g.seed+'/'+g.played.length+'/'+p)};
 }
 async function botCard(g,p){
+ const sc=g.script&&g.script[g.played.length];if(sc){const c=g.hands[p].find(x=>K(x)===sc);if(c&&legal(g,p).some(x=>same(x,c)))return c;}
  const rule=ruleBot(g,p);
  if((S.str!=='sterk'&&g.kind!=='wed')||!wOk||(g.fixed&&!g.played.length))return rule;
  const leg=legal(g,p);if(leg.length===1)return leg[0];
@@ -257,7 +259,7 @@ async function analyse(g){
    H=H.map((h,q)=>q===mv.p?h.filter(c=>!same(c,mv.c)):h);
    if(g.ana)g.ana.done=i+1;if(i%4===3&&g===cur())renderStatus();
   }
-  g.ana={items,dd:13-items[0].best};
+  const f0=g.seq[0].p;g.ana={items,dd:side(f0)===side(g.decl)?items[0].best:totOf(g)-items[0].best};
  }catch(e){g.ana={err:String(e.message||e)};}
  if(g===cur())render();
 }
@@ -542,7 +544,7 @@ function card(c,o={}){
 const slip=h=>`<div class="slip">${DIA.map(s=>`<div><span class="${red(s)?'rd':''}">${SYM[s]}</span> ${suit(h,s).reverse().map(c=>RN(c.r)).join(' ')||'–'}</div>`).join('')}</div>`;
 const handRow=(h,ok,p)=>{const f=fan(h);return f.map((c,i)=>card(c,{ok:ok&&ok.has(K(c)),gap:i>0&&f[i-1].s!==c.s,p})).join('');};
 const dia=(H,mid)=>`<div class="dia"><div class="dn"><em>Noord</em>${slip(H[0])}</div><div class="dw"><em>West</em>${slip(H[3])}</div><div class="dc">${mid||''}</div><div class="de"><em>Oost</em>${slip(H[1])}</div><div class="ds"><em>Zuid</em>${slip(H[2])}</div></div>`;
-const cstr=g=>rs(g.level+den(g.trump))+(g.dbl===2?'XX':g.dbl?'X':'');
+const cstr=g=>g.need!=null?rs(g.trump?SYM[g.trump]+' troef':'SA'):rs(g.level+den(g.trump))+(g.dbl===2?'XX':g.dbl?'X':'');
 function role(g,p){if(g.phase==='auction'||g.phase==='passout')return p===g.me?'jij':p===pard(g.me)?'partner':'computer';
  if(p===g.decl)return ctl(g,p)?'leider · jij':'leider';if(p===g.dummy)return'dummy';if(p===g.me)return'jij';if(p===pard(g.me))return'partner';return'tegenstander';}
 function renderTable(){
@@ -594,7 +596,7 @@ function anaHtml(g){
  const A=g.ana;if(!A)return wState==='mislukt'?'':`<div class="row"><button class="btn" data-a="ana">Analyseer dit spel</button></div>`;
  if(A.busy)return `<p class="sm">Analyse: kaart ${A.done} van 52 doorgerekend…</p>`;
  if(A.err)return `<p class="sm">De analyse lukte niet: ${esc(A.err)}</p>`;
- const us=userSeats(g),dSide=side(g.decl),need=6+g.level,made=dSide===0?g.ns:g.ew;
+ const us=userSeats(g),dSide=side(g.decl),need=needOf(g),made=dSide===0?g.ns:g.ew;
  const rows=[];
  for(const it of A.items){const loss=it.best-it.got;if(loss<=0)continue;const t=Math.floor(it.i/4)+1,alts=(x=>x.length>1?x.slice(0,-1).join(', ')+' of '+x[x.length-1]:x[0])(it.alts.slice(0,4).map(c=>rs(cname(c))))+(it.alts.length>4?` (of nog ${it.alts.length-4} andere)`:''),sl=`${loss} slag${loss>1?'en':''}`;
   if(us.includes(it.p))rows.push(`<li class="bad"><strong>Slag ${t}, ${SEAT[it.p]}:</strong> je speelde ${rs(cname(it.c))}. Beter was ${alts}. Dat kostte ${sl}.${g.kind==='wed'?'':` <button class="btn sm2" data-a="from" data-i="${it.i}">Probeer vanaf hier</button>`}</li>`);
@@ -609,24 +611,24 @@ function anaHtml(g){
 function statusHtml(g){
  if(g.phase==='bid')return bidPanel(g)+strRow(g);
  if(g.phase==='auction'||g.phase==='passout')return auctionPanel(g)+strRow(g);
- const need=6+g.level,dS=side(g.decl),dWon=dS===0?g.ns:g.ew,defend=side(g.me)!==dS;let msg;
- if(g.done){const d=dWon-need;const res=d>=0?`${SEAT[g.decl]} maakt ${cstr(g)}${d?` met ${d} overslag${d>1?'en':''}`:''}.`:`${cstr(g)} gaat ${-d} down.`;
+ const need=needOf(g),dS=side(g.decl),dWon=dS===0?g.ns:g.ew,defend=side(g.me)!==dS,tot=totOf(g);let msg;
+ if(g.done){const d=dWon-need;const res=g.need!=null?`${dS===0?'Noord-Zuid':'Oost-West'} haalt ${dWon} van de ${tot} slagen${d>=0?'':`, en had er ${need} nodig`}.`:d>=0?`${SEAT[g.decl]} maakt ${cstr(g)}${d?` met ${d} overslag${d>1?'en':''}`:''}.`:`${cstr(g)} gaat ${-d} down.`;
   msg=`<strong>${defend?(d>=0?'Helaas.':'Gelukt!'):(d>=0?'Gemaakt!':'Helaas.')}</strong> ${res}`;
   if(g.auc||g.kind==='wed'){const sc=nsScore(g);msg+=` Score: ${sc>0?'+':''}${sc} voor Noord-Zuid.`;}}
  else if(userTurn(g))msg=g.turn===g.dummy?'Jouw beurt: speel een kaart uit de <strong>dummy</strong>.':`Jouw beurt: speel een kaart uit <strong>je eigen hand</strong> (${SEAT[g.turn]}).`;
  else if(g.trick.length===4)msg=`${SEAT[winner(g.trick,g.trump).p]} wint deze slag.`;
  else msg=`${SEAT[g.turn]} denkt na…`;
- const bar=Array.from({length:13},(_,i)=>`<i class="${g.res[i]||''}${i===need-1&&!defend?' lim':''}"></i>`).join('');
+ const bar=Array.from({length:tot},(_,i)=>`<i class="${g.res[i]||''}${i===need-1&&!defend?' lim':''}"></i>`).join('');
  const last=g.last?`<p class="sm">Vorige slag: ${g.last.map(x=>`${SEAT[x.p][0]} ${rs(cname(x.c))}`).join(', ')}. ${SEAT[winner(g.last,g.trump).p]} won.</p>`:'';
  let tip='';
- if(g.tip){if(defend)tip=`<div class="tip">${rs(`${SEAT[g.decl]} speelt ${g.level+den(g.trump)} en moet ${need} slagen halen. Jullie hebben er ${14-need} nodig om het contract te laten vallen. Tel de punten: de leider en de dummy hebben samen ${hcp(g.orig[g.decl])+hcp(g.orig[g.dummy])}, jij en partner de rest. Speel je partners kleur terug, en speel als derde hand hoog.`)}</div>`;
+ if(g.tip){if(defend)tip=`<div class="tip">${rs(`${SEAT[g.decl]} speelt ${g.level+den(g.trump)} en moet ${need} slagen halen. Jullie hebben er ${tot+1-need} nodig om het contract te laten vallen. Tel de punten: de leider en de dummy hebben samen ${hcp(g.orig[g.decl])+hcp(g.orig[g.dummy])}, jij en partner de rest. Speel je partners kleur terug, en speel als derde hand hoog.`)}</div>`;
   else{const st=sure(g.orig[g.dummy],g.orig[g.decl]),tot=st.reduce((t,x)=>t+x.t,0);
   tip=`<div class="tip">${rs(`Vaste slagen bij de start: ${st.map(x=>SYM[x.su]+' '+x.t).join(', ')}. Samen ${tot}, je hebt er ${need} nodig.`)}${g.trump?' In een troefcontract tel je ook je verliezers: hoeveel slagen kan de tegenpartij per kleur maken?':''}${tot<need?' Zoek de ontbrekende slagen: ontwikkelen, snijden of aftroeven in de dummy.':' Neem je slagen voordat de tegenpartij aan slag komt.'}</div>`;}}
  const end=g.done?`${anaHtml(g)}<h3>Het hele spel</h3>${dia(g.orig,`<strong>${cstr(g)}</strong>${SEAT[g.decl]}`)}`:'';
  const wedNext=g.kind==='wed'&&g.done?(W.i+1<W.n?'<button class="btn pri" data-a="wnext">Volgend spel</button>':'<button class="btn pri" data-a="wend">Naar de uitslag</button>'):'';
  return `<p class="msg">${msg}</p>
- <div class="bar" aria-label="Slagen: groen voor Noord-Zuid, grijs voor Oost-West">${bar}</div>
- <p class="sm">Noord-Zuid ${g.ns}, Oost-West ${g.ew}.${defend?` De leider heeft er ${need} nodig.`:` Rood omrand: je ${need}e slag, die heb je nodig voor ${rs(g.level+den(g.trump))}.`}</p>
+ <div class="bar" style="grid-template-columns:repeat(${tot},minmax(0,1fr))" aria-label="Slagen: groen voor Noord-Zuid, grijs voor Oost-West">${bar}</div>
+ <p class="sm">Noord-Zuid ${g.ns}, Oost-West ${g.ew}.${defend?` De leider heeft er ${need} nodig.`:g.need!=null?` Je hebt ${need===tot?'alle ':''}${need} slagen nodig.`:` Rood omrand: je ${need}e slag, die heb je nodig voor ${rs(g.level+den(g.trump))}.`}</p>
  ${last}
  <div class="row">${wedNext}${g.kind==='wed'?'':`<button class="btn" data-a="undo"${g.hist.length&&!g.done?'':' disabled'}>Ongedaan maken</button>`}${g.kind!=='wed'?'<button class="btn" data-a="again">Opnieuw</button>':''}<button class="btn" data-a="open" aria-pressed="${g.open}"${g.kind==='wed'&&!g.done?' disabled':''}>Open kaarten</button><button class="btn" data-a="tip" aria-pressed="${g.tip}">Tip</button>${g.kind==='vrij'?'<button class="btn pri" data-a="new">Nieuw spel</button>':''}</div>
  ${tip}${end}${strRow(g)}`;
@@ -651,8 +653,8 @@ const card1=t=>({s:t[0],r:RANKS.indexOf(t[1])+2});
 function wsAuc(d){return d.auc?d.auc.map((b,i)=>({p:(d.dealer+i)%4,b})):null;}
 function wsGame(w,di){const d=WS[w].deals[di],A=wsAuc(d);let c;
  if(A)c=contractOf(A);else c={level:+d.con[0],trump:d.con[1]==='N'?null:d.con[1],decl:2,dbl:0};
- const g=newGame({H:['N','E','S','W'].map(k=>parse(d.deal[k])),level:c.level,trump:c.trump,decl:c.decl,me:2,lead:d.lead?card1(d.lead):null,kind:'ws',seed:'ws:'+WS[w].id+':'+di});
- g.dbl=c.dbl||0;g.wsi=[w,di];return g;}
+ const g=newGame({H:['N','E','S','W'].map(k=>parse(d.deal[k])),level:c.level,trump:c.trump,decl:c.decl,me:d.me??2,lead:d.lead?card1(d.lead):null,kind:'ws',seed:'ws:'+WS[w].id+':'+di});
+ g.dbl=c.dbl||0;g.wsi=[w,di];if(d.need)g.need=d.need;if(d.first!=null)g.turn=d.first;if(d.script)g.script=Object.fromEntries(Object.entries(d.script).map(([k,v])=>[k,v[0]+(RANKS.indexOf(v[1])+2)]));return g;}
 function renderWs(){
  const W1=WS[wi],cats=[...new Set(WS.map(x=>x.cat))];
  const chips=cats.map(c=>`<div class="wscat"><span class="sm">${c}</span><div class="chips" role="group" aria-label="${c}">${WS.map((x,i)=>x.cat===c?`<button class="chip" data-w="${i}" aria-pressed="${i===wi}">${rs(x.name)}</button>`:'').join('')}</div></div>`).join('');
@@ -662,7 +664,7 @@ function renderWs(){
  const nOk=W1.quiz.filter((q,i)=>WQ[wi+':'+i]===q.k).length,nDone=W1.quiz.filter((q,i)=>WQ[wi+':'+i]).length;
  $('wstop').innerHTML=`<div class="top"><div><h2>Workshops</h2><p class="sm" style="margin:0">Voor wie de basis kent: conventies en speeltechnieken, elk met uitleg, oefenvragen en een spel om zelf te spelen.</p></div></div>${chips}
  <div class="two wsbody"><div><h2>${rs(W1.title)}</h2><p>${rs(W1.intro)}</p>
-  <table><thead><tr><th>${W1.cat==='Afspel'?'Stap':'Bieding'}</th><th>Betekenis</th></tr></thead><tbody>${W1.rules.map(([a,b])=>`<tr><td><strong>${rs(a)}</strong></td><td>${rs(b)}</td></tr>`).join('')}</tbody></table>
+  <table><thead><tr><th>${W1.cat==='Bieden'?'Bieding':'Stap'}</th><th>Betekenis</th></tr></thead><tbody>${W1.rules.map(([a,b])=>`<tr><td><strong>${rs(a)}</strong></td><td>${rs(b)}</td></tr>`).join('')}</tbody></table>
   <ul>${W1.tips.map(t=>`<li>${rs(t)}</li>`).join('')}</ul></div>
   <div>${W1.quiz.length?`<h3 style="margin-top:0">Oefenen</h3><p class="sm">${nDone} van ${W1.quiz.length} beantwoord, ${nOk} goed.${nDone?' <button class="btn sm2" data-a="wqreset" style="display:inline-block;margin:0 0 0 8px">Opnieuw</button>':''}</p>${quiz}`:''}
   <h3${W1.quiz.length?'':' style="margin-top:0"'}>Spel${W1.deals.length>1?'len':''}</h3>
@@ -672,7 +674,7 @@ function renderWsDeal(){const g=games.ws;if(!g||!g.wsi){$('lesinfo').innerHTML='
  const [w,di]=g.wsi,d=WS[w].deals[di],A=wsAuc(d);
  $('lesinfo').innerHTML=`<h2>${rs(d.t)}</h2><p>${rs(d.intro)}</p>
  ${A?aucTable(A,d.dealer,false):''}
- <p class="sm">${SEAT[g.decl]} speelt ${rs(cstr(g))}${d.lead?`, West komt uit met ${rs(cname(card1(d.lead)))}`:''}. Jij speelt ${SEAT[g.decl]} en ${SEAT[g.dummy]}. Beantwoord de vragen voordat je begint.</p>
+ <p class="sm">${g.need!=null?`Eindspel met ${totOf(g)} kaarten per hand, ${rs(cstr(g))}. ${SEAT[g.turn]} is aan de beurt.`:`${SEAT[g.decl]} speelt ${rs(cstr(g))}${d.lead?`, ${SEAT[(g.decl+1)%4]} komt uit met ${rs(cname(card1(d.lead)))}`:''}.`} ${side(g.me)===side(g.decl)?`Jij speelt ${SEAT[g.decl]} en ${SEAT[g.dummy]}.`:`Jij speelt ${SEAT[g.me]} en verdedigt. De computer speelt de andere drie handen.`} Beantwoord de vragen voordat je begint.</p>
  ${d.qs.map(([q,a])=>`<details><summary>${rs(q)}</summary><p>${rs(a)}</p></details>`).join('')}
  <details class="plan"><summary>Speelplan</summary><p>${rs(d.plan)}</p></details>`;}
 /* ---------- wedstrijd ---------- */

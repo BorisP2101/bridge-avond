@@ -10,6 +10,8 @@ De bronbestanden staan in `src/`:
 
 - `main.js`: spellogica, bots, bieden, tekenen
 - `quiz.js`: de biedoefening
+- `ws.js`, `ws2.js`: de workshops (uitleg, oefenvragen en spellen)
+- `sys.html`: het overzicht van biedsystemen; kopieer wijzigingen ook naar `body.html`
 - `worker.js`: de rekenmodule (DDS als WebAssembly, geladen via jsDelivr)
 - `head.html`, `extra.css`, `body.html`: opmaak en pagina
 
