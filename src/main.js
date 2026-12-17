@@ -500,10 +500,11 @@ function wedGame(i){const H=wedDeals(W.code,W.n)[i],a=advice(H[0],H[2]);
  return newGame({H,level:a.level,trump:a.t,phase:'bid',kind:'wed',adv:a,seed:'wed:'+W.code.trim().toLowerCase()+':'+i,wi:i});}
 
 /* ---------- toestand ---------- */
-let games={les:null,vrij:null,wed:null},mode='les',view='lessen',li=0,tok=0;
+let games={les:null,vrij:null,wed:null,ws:null},mode='les',view='lessen',li=0,tok=0;
 let S={kind:'mini',role:'decl',str:'sterk',deal:0};
 let W={code:'',name:'',n:4,on:false,i:0,scores:[],extra:[]};
 let Q={t:'open',h:null,M:'H',pick:null,ok:0,n:0};
+let wi=0,WQ={};
 const cur=()=>games[mode];
 
 function play(g,p,c){
@@ -571,12 +572,12 @@ function bidPanel(g){
  ${g.kind==='wed'?'<p class="sm">Wedstrijd: het advies staat uit, je kiest zelf.</p>':`<div class="tip"><strong>Advies: ${rs(a.level+den(a.t))}.</strong> ${rs(a.why.join(' '))}</div>`}
  <div class="row"><button class="btn pri" data-a="start">Begin met spelen</button>${g.kind==='vrij'?'<button class="btn" data-a="new">Ander spel</button>':''}</div>`;
 }
-function auctionPanel(g){
- const A=g.auc.A,col=p=>(p+1)%4,rows=[];let row=['','','',''],c=col(g.auc.dealer);
+function aucTable(A,dealer,open){const col=p=>(p+1)%4,rows=[];let row=['','','',''],c=col(dealer);
  for(const x of A){row[c]=`<td>${rs(bname(x.b))}</td>`;c++;if(c===4){rows.push(row);row=['','','',''];c=0;}}
- const turn=(g.auc.dealer+A.length)%4,done=g.phase!=='auction';if(!done)row[c]=`<td><strong>?</strong></td>`;
- rows.push(row);
- const body=rows.map(r=>`<tr>${r.map(x=>x||'<td></td>').join('')}</tr>`).join('');
+ if(open)row[c]=`<td><strong>?</strong></td>`;if(row.some(x=>x))rows.push(row);
+ return `<div class="scroll"><table class="auc"><thead><tr><th>West</th><th>Noord</th><th>Oost</th><th>Zuid</th></tr></thead><tbody>${rows.map(r=>`<tr>${r.map(x=>x||'<td></td>').join('')}</tr>`).join('')}</tbody></table></div>`;}
+function auctionPanel(g){
+ const A=g.auc.A,turn=(g.auc.dealer+A.length)%4,done=g.phase!=='auction';
  const {Ms}=infer(A);
  const log=A.map((x,i)=>x.b==='P'&&!Ms[i]?'':`<li><strong>${SEAT[x.p]} ${rs(bname(x.b))}</strong>${Ms[i]?': '+rs(fmtM(Ms[i])):''}</li>`).join('');
  let box='';
@@ -585,7 +586,7 @@ function auctionPanel(g){
   box=`<p class="msg">Jouw beurt om te bieden.</p><div class="bb">${lv.join('')}</div><div class="row"><button class="btn" data-bid="P">Pas</button><button class="btn" data-bid="X"${leg.has('X')?'':' disabled'}>Doublet</button><button class="btn" data-a="bhint" aria-pressed="${!!g.bhint}">Tip</button></div>${g.bhint?`<div class="tip">Het spiekbriefje zegt: <strong>${rs(bname(choose(A,g.me,g.orig[g.me])[0]))}</strong>. ${rs(choose(A,g.me,g.orig[g.me])[1])}</div>`:''}`;}
  else if(!done)box=`<p class="msg">${SEAT[turn]} denkt na…</p>`;
  return `<h3 style="margin-top:0">Bieden</h3><p class="sm">Gever: ${SEAT[g.auc.dealer]}. Niemand is kwetsbaar.</p>
- <div class="scroll"><table class="auc"><thead><tr><th>West</th><th>Noord</th><th>Oost</th><th>Zuid</th></tr></thead><tbody>${body}</tbody></table></div>
+ ${aucTable(A,g.auc.dealer,!done)}
  ${log?`<ul class="blog">${log}</ul>`:''}${box}
  ${g.phase==='passout'?'<p class="msg">Iedereen past. Dit spel wordt niet gespeeld.</p><div class="row"><button class="btn pri" data-a="new">Nieuw spel</button></div>':''}`;
 }
@@ -630,7 +631,7 @@ function statusHtml(g){
  <div class="row">${wedNext}${g.kind==='wed'?'':`<button class="btn" data-a="undo"${g.hist.length&&!g.done?'':' disabled'}>Ongedaan maken</button>`}${g.kind!=='wed'?'<button class="btn" data-a="again">Opnieuw</button>':''}<button class="btn" data-a="open" aria-pressed="${g.open}"${g.kind==='wed'&&!g.done?' disabled':''}>Open kaarten</button><button class="btn" data-a="tip" aria-pressed="${g.tip}">Tip</button>${g.kind==='vrij'?'<button class="btn pri" data-a="new">Nieuw spel</button>':''}</div>
  ${tip}${end}${strRow(g)}`;
 }
-const renderStatus=()=>{if(view==='lessen'||view==='spelen'||view==='wedstrijd')$('status').innerHTML=statusHtml(cur());};
+const renderStatus=()=>{if((view==='lessen'||view==='spelen'||view==='wedstrijd'||view==='workshops')&&cur())$('status').innerHTML=statusHtml(cur());};
 function renderLesson(){
  const L=LES[li],lc=cname({s:(L.lead||'S2')[0],r:RANKS.indexOf((L.lead||'S2')[1])+2});
  $('chips').innerHTML=LES.map((x,i)=>`<button class="chip" data-l="${i}" aria-pressed="${i===li}">${i+1}. ${x.name}</button>`).join('');
@@ -645,6 +646,35 @@ function renderVrij(){
  ${S.kind==='mini'?`<div class="seg" role="group" aria-label="Jouw rol"><button data-set="role:decl" aria-pressed="${S.role==='decl'}">Ik ben leider</button><button data-set="role:def" aria-pressed="${S.role==='def'}">Ik verdedig</button></div>`:''}`;
  $('vrijuitleg').textContent=S.kind==='bied'?'Je zit Zuid en biedt met het spiekbriefje. De computer biedt voor de andere drie. Wie het contract wint, speelt. Hebben jullie het contract, dan speel jij beide handen.':S.role==='def'?'Minibridge met een geschud spel. Noord-Zuid heeft de meeste punten en Zuid speelt. Jij zit West, komt uit en verdedigt samen met de computer als partner.':'Minibridge met een geschud spel. Jullie kant heeft altijd de meeste punten: jij speelt Zuid en de dummy, de computer speelt Oost en West.';
 }
+/* ---------- workshops: spel en weergave ---------- */
+const card1=t=>({s:t[0],r:RANKS.indexOf(t[1])+2});
+function wsAuc(d){return d.auc?d.auc.map((b,i)=>({p:(d.dealer+i)%4,b})):null;}
+function wsGame(w,di){const d=WS[w].deals[di],A=wsAuc(d);let c;
+ if(A)c=contractOf(A);else c={level:+d.con[0],trump:d.con[1]==='N'?null:d.con[1],decl:2,dbl:0};
+ const g=newGame({H:['N','E','S','W'].map(k=>parse(d.deal[k])),level:c.level,trump:c.trump,decl:c.decl,me:2,lead:d.lead?card1(d.lead):null,kind:'ws',seed:'ws:'+WS[w].id+':'+di});
+ g.dbl=c.dbl||0;g.wsi=[w,di];return g;}
+function renderWs(){
+ const W1=WS[wi],cats=[...new Set(WS.map(x=>x.cat))];
+ const chips=cats.map(c=>`<div class="wscat"><span class="sm">${c}</span><div class="chips" role="group" aria-label="${c}">${WS.map((x,i)=>x.cat===c?`<button class="chip" data-w="${i}" aria-pressed="${i===wi}">${rs(x.name)}</button>`:'').join('')}</div></div>`).join('');
+ const quiz=W1.quiz.map((q,i)=>{const pk=WQ[wi+':'+i];return `<div class="wq"><p class="qq">${rs(q.a)}</p><div class="hand qh">${handRow(parse(q.h))}</div>
+  <div class="row">${q.o.map(o=>`<button class="btn${pk?(o===q.k?' good':o===pk?' bad':''):''}" data-wq="${i}|${esc(o)}"${pk?' disabled':''}>${rs(o)}</button>`).join('')}</div>
+  ${pk?`<div class="fb"><strong>${pk===q.k?'Goed!':'Niet helemaal: het is '+rs(q.k)+'.'}</strong> ${rs(q.w)}</div>`:''}</div>`;}).join('');
+ const nOk=W1.quiz.filter((q,i)=>WQ[wi+':'+i]===q.k).length,nDone=W1.quiz.filter((q,i)=>WQ[wi+':'+i]).length;
+ $('wstop').innerHTML=`<div class="top"><div><h2>Workshops</h2><p class="sm" style="margin:0">Voor wie de basis kent: conventies en speeltechnieken, elk met uitleg, oefenvragen en een spel om zelf te spelen.</p></div></div>${chips}
+ <div class="two wsbody"><div><h2>${rs(W1.title)}</h2><p>${rs(W1.intro)}</p>
+  <table><thead><tr><th>${W1.cat==='Afspel'?'Stap':'Bieding'}</th><th>Betekenis</th></tr></thead><tbody>${W1.rules.map(([a,b])=>`<tr><td><strong>${rs(a)}</strong></td><td>${rs(b)}</td></tr>`).join('')}</tbody></table>
+  <ul>${W1.tips.map(t=>`<li>${rs(t)}</li>`).join('')}</ul></div>
+  <div>${W1.quiz.length?`<h3 style="margin-top:0">Oefenen</h3><p class="sm">${nDone} van ${W1.quiz.length} beantwoord, ${nOk} goed.${nDone?' <button class="btn sm2" data-a="wqreset" style="display:inline-block;margin:0 0 0 8px">Opnieuw</button>':''}</p>${quiz}`:''}
+  <h3${W1.quiz.length?'':' style="margin-top:0"'}>Spel${W1.deals.length>1?'len':''}</h3>
+  <div class="row">${W1.deals.map((d,i)=>{const on=games.ws&&games.ws.wsi&&games.ws.wsi[0]===wi&&games.ws.wsi[1]===i;return `<button class="btn${on?'':' pri'}" data-wd="${i}">${on?'Opnieuw: ':'Speel: '}${rs(d.t)}</button>`;}).join('')}</div></div></div>`;
+}
+function renderWsDeal(){const g=games.ws;if(!g||!g.wsi){$('lesinfo').innerHTML='';return;}
+ const [w,di]=g.wsi,d=WS[w].deals[di],A=wsAuc(d);
+ $('lesinfo').innerHTML=`<h2>${rs(d.t)}</h2><p>${rs(d.intro)}</p>
+ ${A?aucTable(A,d.dealer,false):''}
+ <p class="sm">${SEAT[g.decl]} speelt ${rs(cstr(g))}${d.lead?`, West komt uit met ${rs(cname(card1(d.lead)))}`:''}. Jij speelt ${SEAT[g.decl]} en ${SEAT[g.dummy]}. Beantwoord de vragen voordat je begint.</p>
+ ${d.qs.map(([q,a])=>`<details><summary>${rs(q)}</summary><p>${rs(a)}</p></details>`).join('')}
+ <details class="plan"><summary>Speelplan</summary><p>${rs(d.plan)}</p></details>`;}
 /* ---------- wedstrijd ---------- */
 const wkey=()=>'bridge-wed:'+W.code.trim().toLowerCase();
 function wload(){try{return JSON.parse(localStorage.getItem(wkey()))||{n:W.n,players:{}};}catch(e){return{n:W.n,players:{}};}}
@@ -668,9 +698,10 @@ function renderWed(){
 }
 /* ---------- render en navigatie ---------- */
 function render(){
- if(view==='bieden'||view==='avond')return;
+ if(view==='bieden'||view==='avond'||view==='systemen'||!cur())return;
  renderTable();renderStatus();
  if(view==='spelen')renderVrij();
+ if(view==='workshops'&&games.ws)renderWsDeal();
  if(view==='wedstrijd')renderWed();
 }
 function renderSheets(){
@@ -680,27 +711,32 @@ function renderSheets(){
 const txtHand=h=>DIA.map(s=>SYM[s]+' '+(suit(h,s).reverse().map(c=>RN(c.r)).join(' ')||'–')).join('   ');
 function sheetText(){return LES.map((L,i)=>{const H=['N','E','S','W'].map(k=>parse(L.deal[k]));
  return `Spel ${i+1}: ${L.title}. Zuid speelt ${L.level}${den(L.trump)}${L.lead?`, West komt uit met ${cname({s:L.lead[0],r:RANKS.indexOf(L.lead[1])+2})}`:''}.\n`+[0,1,2,3].map(p=>`${SEAT[p].padEnd(6)} ${txtHand(H[p])}`).join('\n');}).join('\n\n');}
-const VIEWS=['lessen','spelen','wedstrijd','bieden','avond'];
+const VIEWS=['lessen','spelen','workshops','wedstrijd','bieden','systemen','avond'];
 function route(){
  const v=(location.hash||'#lessen').slice(1);view=VIEWS.includes(v)?v:'lessen';
  document.querySelectorAll('nav a').forEach(a=>a.hash==='#'+view?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
- const pl=view==='lessen'||view==='spelen'||view==='wedstrijd';
- $('v-play').hidden=!pl;$('v-bieden').hidden=view!=='bieden';$('v-avond').hidden=view!=='avond';$('v-sheets').hidden=view!=='avond';
+ const pl=view==='lessen'||view==='spelen'||view==='wedstrijd'||view==='workshops';
+ $('v-play').hidden=!pl;$('v-bieden').hidden=view!=='bieden';$('v-sys').hidden=view!=='systemen';$('v-avond').hidden=view!=='avond';$('v-sheets').hidden=view!=='avond';
  tok++;
- if(pl){mode=view==='lessen'?'les':view==='spelen'?'vrij':'wed';
+ if(pl){mode=view==='lessen'?'les':view==='spelen'?'vrij':view==='workshops'?'ws':'wed';
   if(!games.les)games.les=lessonGame(li,true);if(!games.vrij)games.vrij=freeGame();
-  $('lestop').hidden=mode!=='les';$('lesinfo').hidden=mode!=='les';$('vrijtop').hidden=mode!=='vrij';$('wedtop').hidden=mode!=='wed';$('wedboard').hidden=mode!=='wed';
-  $('playgrid').hidden=mode==='wed'&&(!W.on||!games.wed);
-  render();flow();}
+  $('lestop').hidden=mode!=='les';$('lesinfo').hidden=!(mode==='les'||mode==='ws');$('wstop').hidden=mode!=='ws';
+  if(mode==='ws')renderWs();if(mode==='les')renderLesson();$('vrijtop').hidden=mode!=='vrij';$('wedtop').hidden=mode!=='wed';$('wedboard').hidden=mode!=='wed';
+  $('playgrid').hidden=(mode==='wed'&&(!W.on||!games.wed))||(mode==='ws'&&!games.ws);
+  if(!$('playgrid').hidden){render();flow();}}
  if(view==='bieden')renderQ();
 }
 function restore(g,s){s.hist=g.hist;s.open=g.open;s.tip=g.tip;s.ana=null;games[mode]=s;tok++;render();flow();}
 document.addEventListener('input',e=>{const t=e.target;if(t.id==='wcode')W.code=t.value;else if(t.id==='wname')W.name=t.value;else if(t.id==='wn')W.n=+t.value;});
 document.addEventListener('click',async e=>{
+ const gw=e.target.closest('[data-gow]');if(gw){const i=WS.findIndex(x=>x.id===gw.dataset.gow);if(i>=0)wi=i;return;}
  const b=e.target.closest('button');if(!b)return;const g=cur(),ds=b.dataset;
  if(ds.k){const p=+ds.p,c=g.hands[p].find(x=>K(x)===ds.k);if(!c||!userTurn(g)||g.turn!==p)return;const{hist,...rest}=g;g.hist.push(JSON.stringify({...rest,ana:null}));play(g,p,c);return;}
  if(ds.bid){if(g.phase!=='auction'||(g.auc.dealer+g.auc.A.length)%4!==g.me||!legalB(g.auc.A,g.me).includes(ds.bid))return;g.auc.A.push({p:g.me,b:ds.bid});g.bhint=false;render();auctionFlow(g);return;}
  if(ds.l!==undefined){li=+ds.l;tok++;games.les=lessonGame(li,games.les?games.les.open:true);renderLesson();render();flow();return;}
+ if(ds.w!==undefined){wi=+ds.w;renderWs();$('wstop').scrollIntoView({block:'start'});return;}
+ if(ds.wq){const i=ds.wq.indexOf('|'),qi=ds.wq.slice(0,i),o=ds.wq.slice(i+1);if(!WQ[wi+':'+qi])WQ[wi+':'+qi]=o;renderWs();return;}
+ if(ds.wd!==undefined){tok++;games.ws=wsGame(wi,+ds.wd);renderWs();$('playgrid').hidden=false;render();flow();$('playgrid').scrollIntoView({behavior:'smooth',block:'start'});return;}
  if(ds.lv){g.level=+ds.lv;render();return;}
  if(ds.tr!==undefined){g.trump=ds.tr||null;render();return;}
  if(ds.set){const[k,v]=ds.set.split(':');S[k]=v;if(k!=='str'){tok++;games.vrij=freeGame();}render();flow();return;}
@@ -709,7 +745,8 @@ document.addEventListener('click',async e=>{
  const a=ds.a;
  if(a==='undo'&&g.hist.length)restore(g,JSON.parse(g.hist.pop()));
  else if(a==='from'){const i=+ds.i,j=g.hist.findIndex(h=>JSON.parse(h).seq.length===i);if(j>=0){const s=JSON.parse(g.hist[j]);g.hist=g.hist.slice(0,j);restore(g,s);}}
- else if(a==='again'){tok++;if(mode==='les')games.les=lessonGame(li,g.open);else{const n=newGame({H:g.orig,level:g.level,trump:g.trump,decl:g.decl,me:g.me,open:g.open,kind:g.kind,adv:g.adv,seed:g.seed});n.dbl=g.dbl;n.auc=g.auc;games.vrij=n;}render();flow();}
+ else if(a==='wqreset'){WQ=Object.fromEntries(Object.entries(WQ).filter(([k])=>!k.startsWith(wi+':')));renderWs();}
+ else if(a==='again'){tok++;if(mode==='les')games.les=lessonGame(li,g.open);else if(mode==='ws'){const n=wsGame(...g.wsi);n.open=g.open;games.ws=n;}else{const n=newGame({H:g.orig,level:g.level,trump:g.trump,decl:g.decl,me:g.me,open:g.open,kind:g.kind,adv:g.adv,seed:g.seed});n.dbl=g.dbl;n.auc=g.auc;games.vrij=n;}render();flow();}
  else if(a==='open'){g.open=!g.open;render();}
  else if(a==='tip'){g.tip=!g.tip;render();}
  else if(a==='bhint'){g.bhint=!g.bhint;render();}
@@ -725,12 +762,12 @@ document.addEventListener('click',async e=>{
  else if(a==='copy'){try{await navigator.clipboard.writeText(sheetText());b.textContent='Gekopieerd';}catch(err){b.textContent='Kopiëren lukt hier niet';}setTimeout(()=>b.textContent='Kopieer als tekst',2000);}
 });
 function start(d){
- if(d&&d.games){games=d.games;li=d.li||0;if(d.Q)Q=d.Q;if(d.S)S=d.S;if(d.W)W=d.W;}
+ if(d&&d.games){games=d.games;li=d.li||0;if(d.Q)Q=d.Q;if(d.S)S=d.S;if(d.W)W=d.W;if(d.wi!=null)wi=d.wi;if(d.WQ)WQ=d.WQ;}
  startWorker();renderLesson();renderSheets();route();
 }
 addEventListener('hashchange',route);
 const hot=window.claude?.hot;
-hot?.snapshot(()=>({games,li,Q,S,W}));
-if(self.__TEST__)self.__TEST__({LES,parse,ruleBot,winner,legal,newGame,lessonGame,freeGame,miniDeal,advice,sure,deck,K,hcp,suit,choose,infer,aucDone,contractOf,legalB,score,simInput,botCard,analyse,play,resolve,fmtM,ctx,setS:o=>Object.assign(S,o),games:()=>games,startWorker,statusHtml,renderTable,renderLesson,renderWed,renderVrij,route,wedGame,W:()=>W,G:o=>Object.assign(games,o),loc:()=>location,openLead,stop,isBal});
+hot?.snapshot(()=>({games,li,Q,S,W,wi,WQ}));
+if(self.__TEST__)self.__TEST__({LES,parse,ruleBot,winner,legal,newGame,lessonGame,freeGame,miniDeal,advice,sure,deck,K,hcp,suit,choose,infer,aucDone,contractOf,legalB,score,simInput,botCard,analyse,play,resolve,fmtM,ctx,setS:o=>Object.assign(S,o),games:()=>games,startWorker,statusHtml,WS,wsGame,renderWs,renderWsDeal,setWi:x=>{wi=x},renderTable,renderLesson,renderWed,renderVrij,route,wedGame,W:()=>W,G:o=>Object.assign(games,o),loc:()=>location,openLead,stop,isBal});
 else hot?.ready?hot.ready(start):start(hot?.data??{});
 }

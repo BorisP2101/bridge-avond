@@ -23,3 +23,12 @@ ul.ana li.bad{border-color:var(--red)}ul.ana li.gift{border-color:var(--felt)}
 .wedboard{margin-top:28px}
 table.wt td:first-child{width:auto}
 #wedtop .top{margin-bottom:18px}
+/* workshops en systemen */
+.wscat{display:flex;flex-direction:column;gap:4px;margin-bottom:10px}
+.wscat>.sm{font-weight:600}
+.wsbody{margin:18px 0 28px}
+.wq{border-top:1px solid var(--line);padding-top:6px;margin-bottom:8px}
+.wq .qq{font-size:17px;margin:6px 0}
+h3.h4{font-size:20px;margin-top:1.2em}
+table.sys{min-width:720px}table.sys td:first-child,table.conv td:first-child{width:28%}
+#wstop .chips{flex-wrap:wrap;overflow:visible}
