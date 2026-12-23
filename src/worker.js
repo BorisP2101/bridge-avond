@@ -43,14 +43,14 @@ function sample(d,R,useRanges){
  return null;
 }
 function sim(d){
- const R=rng(d.seed),t0=Date.now(),tot={};let n=0;
+ const R=rng(d.seed),t0=Date.now(),tot={},sum={},mk={};let n=0;
  while(n<d.n&&Date.now()-t0<d.ms){
   const s=sample(d,R,true)||sample(d,R,false);if(!s)break;
   const res=solveRaw(s,d.T,d.first,d.table);
-  for(const x of res){const k=x.s+x.r;tot[k]=(tot[k]||0)+x.sc+(x.sc>=d.goal?2:0);}
+  for(const x of res){const k=x.s+x.r;tot[k]=(tot[k]||0)+x.sc+(x.sc>=d.goal?2:0);sum[k]=(sum[k]||0)+x.sc;mk[k]=(mk[k]||0)+(x.sc>=d.goal?1:0);}
   n++;
  }
- return{n,tot};
+ return{n,tot,sum,mk};
 }
 onmessage=async e=>{const d=e.data;
  try{await init;const r=d.op==='solve'?solveRaw(d.H,d.T,d.first,d.table):sim(d);postMessage({id:d.id,r});}

@@ -4,9 +4,9 @@
 <header>
  <div class="band"><div class="in">
   <h1>Bridge-avond</h1>
-  <p>Dertien lesspellen, workshops voor gevorderden, spelen tegen computertegenstanders met analyse na afloop, bieden met de computer, een wedstrijd en een overzicht van biedsystemen.</p>
+  <p>Dertien lesspellen, een dagpuzzel, workshops voor gevorderden, spelen tegen computertegenstanders met analyse na afloop, samen bieden met je partner, een wedstrijd en een overzicht van biedsystemen.</p>
   <nav aria-label="Onderdelen">
-   <a href="#lessen">Lessen</a><a href="#spelen">Vrij spelen</a><a href="#workshops">Workshops</a><a href="#wedstrijd">Wedstrijd</a><a href="#bieden">Bieden</a><a href="#systemen">Systemen</a><a href="#avond">De avond</a>
+   <a href="#lessen">Lessen</a><a href="#spelen">Vrij spelen</a><a href="#toernooi">Dagtoernooi</a><a href="#puzzel">Dagpuzzel</a><a href="#workshops">Workshops</a><a href="#wedstrijd">Wedstrijd</a><a href="#samen">Samen bieden</a><a href="#bieden">Bieden</a><a href="#systemen">Systemen</a><a href="#avond">De avond</a>
   </nav>
  </div></div>
 </header>
@@ -22,8 +22,10 @@
  </div>
  <div id="wedtop" hidden></div>
  <div id="wstop" hidden></div>
+ <div id="puztop" hidden></div>
+ <div id="dagtop" hidden></div>
  <div class="play" id="playgrid">
-  <div><div class="felt" id="felt" aria-live="polite"></div></div>
+  <div><div class="feltbar"><button class="btn sm2" data-a="fs" id="fsbtn">Volledig scherm</button></div><div class="felt" id="felt" aria-live="polite"></div></div>
   <div>
    <div class="panel" id="status"></div>
    <div class="lesinfo" id="lesinfo"></div>
@@ -31,6 +33,8 @@
  </div>
  <div id="wedboard" class="wedboard" hidden></div>
 </div></section>
+
+<section id="v-samen" class="band" hidden><div class="in" id="samen"></div></section>
 
 <section id="v-bieden" class="band" hidden><div class="in">
  <h2>Bieden in het kort</h2>
