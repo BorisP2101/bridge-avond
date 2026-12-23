@@ -4,6 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Bridge-avond</title>
+<meta name="theme-color" content="#0f4c33">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="claude:search" content="Een lesomgeving om bridge te leren met dertien oefenspellen: vaste slagen tellen, hoog van de korte kant, slagen ontwikkelen, lengteslagen, snijden, naar de heer toe spelen, verliezers tellen, troef trekken, een speelplan maken, ophouden, overgangen bewaren, uitkomen en derde hand hoog in de verdediging, elk met vragen en antwoorden. Je speelt aan een groene kaarttafel tegen computertegenstanders van twee sterktes, als leider of als verdediger. Na elk spel volgt een analyse met de DDS-rekenmodule die laat zien welke kaarten een slag kostten. Vrij spelen kan als minibridge of met bieden tegen de computer. Een wedstrijdmodus geeft iedereen dezelfde spellen, met scores en matchpunten. Verder een biedoefening, een spiekbriefje voor een eenvoudig vijfkaart-hoog biedsysteem met zwakke openingen, informatiedoublet en negatief doublet, een avondprogramma en verdeelbladen.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -177,6 +182,48 @@ tr.me td{font-weight:700}
 .hist div{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;font-size:11px;color:var(--mut)}
 .hist i{display:block;width:100%;background:var(--felt);border-radius:4px 4px 0 0}
 details.leer{margin:6px 0 16px}details.leer h4{margin:12px 0 2px}.rv .dia{margin-top:8px}
+/* thema's */
+.feltbar{display:flex;gap:8px;justify-content:flex-end}
+#thpanel{margin-bottom:12px}
+.thema .throw{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;margin:8px 0}.thema .throw>span{min-width:92px;font-weight:600;font-size:14px}
+.thprev{display:flex;align-items:center;justify-content:center;gap:24px;padding:14px;border-radius:16px;--cw:48px;background:radial-gradient(ellipse at 50% 38%,var(--tf1,var(--felt)),var(--tf2,var(--felt2)))}
+.thprev .hand{padding-top:0;min-height:0}
+.felt{background:radial-gradient(ellipse at 50% 38%,var(--tf1,var(--felt)),var(--tf2,var(--felt2)))}
+body[data-veld=blauw]{--tf1:#1d5a8a;--tf2:#0c2c48}
+body[data-veld=bordeaux]{--tf1:#7a1f35;--tf2:#3d0b18}
+body[data-veld=licht]{--tf1:#f2f5ef;--tf2:#d3ded3}
+body[data-veld=licht] .felt{color:#14211b;box-shadow:inset 0 0 0 7px #0000000f,0 10px 30px -12px #0004}
+body[data-veld=licht] .felt .lb,body[data-veld=licht] .felt .pile,body[data-veld=licht] .felt .ctr span{color:#33463c}
+body[data-veld=licht] .felt .lb.on{background:#13643f;color:#fff}
+body[data-veld=licht] .ctr .rd{color:#c8102e}body[data-veld=licht] .back{border-color:#fff}
+body[data-rug=blauw] .back{background:repeating-linear-gradient(45deg,#1b4f9e 0 4px,#2a64ba 4px 8px)}
+body[data-rug=groen] .back{background:repeating-linear-gradient(45deg,#1b6e45 0 4px,#26875a 4px 8px)}
+body[data-rug=goud] .back{background:radial-gradient(circle at 50% 50%,#f3d27a 0 18%,transparent 19%),repeating-linear-gradient(-45deg,#a87b1c 0 5px,#c9982f 5px 10px)}
+body[data-deck=plat] .cd{border:none;box-shadow:0 0 0 1px #0002;border-radius:calc(var(--cw)*.16);font-family:"DM Serif Display",serif;font-weight:400}
+body[data-deck=plat] .cd i{right:auto;left:50%;bottom:16%;transform:translateX(-50%);font-size:calc(var(--cw)*.5)}
+body[data-deck=groot] .cd{font-size:calc(var(--cw)*.4);padding:2px 0 0 2px;line-height:.98;letter-spacing:-.06em}
+body[data-deck=groot] .cd i{font-size:calc(var(--cw)*.42)}
+body[data-deck=groot] .slip{font-size:16px;font-weight:600}
+/* vier kleuren */
+body.k4 .cd.sD,body.k4 .slip .kD{color:#d35400}body.k4 .cd.sC,body.k4 .slip .kC{color:#11803a}
+body.k4 .kD{color:light-dark(#c24e00,#ff9f43)}body.k4 .kC{color:light-dark(#11803a,#5fd38d)}
+body.k4 .ctr .kD,body.k4 .dc .kD{color:#ffc078}body.k4 .ctr .kC,body.k4 .dc .kC{color:#9be7b5}
+body.k4 .btn[aria-pressed=true] .kD,body.k4 .btn.good .kD,body.k4 .btn.bad .kD,body.k4 .btn[aria-pressed=true] .kC,body.k4 .btn.good .kC,body.k4 .btn.bad .kC{color:#fff}
+/* kaart naar het midden */
+.trk .cd.nw{animation:.22s ease-out both}
+.ts .cd.nw{animation-name:inS}.tn .cd.nw{animation-name:inN}.tw .cd.nw{animation-name:inW}.te .cd.nw{animation-name:inE}
+@keyframes inS{from{transform:translateY(60%);opacity:.2}}@keyframes inN{from{transform:translateY(-60%);opacity:.2}}@keyframes inW{from{transform:translateX(-60%);opacity:.2}}@keyframes inE{from{transform:translateX(60%);opacity:.2}}
+body.noanim .trk .cd.nw{animation:none}@media(prefers-reduced-motion:reduce){.trk .cd.nw{animation:none}}
+/* terugkijken */
+details.rev{margin:14px 0;border-top:1px solid var(--line);padding-top:8px}details.rev summary{font-weight:600;cursor:pointer}details.rev summary::after{content:none}
+details.rev h4{margin:12px 0 4px}
+.ab{background:none;border:1px solid transparent;border-radius:8px;padding:2px 8px;font:inherit;color:inherit;cursor:pointer}.ab:hover{border-color:var(--line)}.ab.on{background:var(--felt);color:#fff}.ab.on .rd,.ab.on .kD,.ab.on .kC{color:#fff}
+ol.tl{list-style:none;padding:0;margin:0;display:grid;gap:4px}ol.tl li{display:flex;gap:10px;align-items:center;font-size:14px}
+ol.tl li>span{display:flex;flex-wrap:wrap;gap:4px 12px}ol.tl .w{font-weight:700;text-decoration:underline;text-underline-offset:3px}
+.tlb{min-width:30px;height:30px;border-radius:50%;border:1px solid var(--line);background:var(--pan);color:var(--ink);font:600 13px Inter,sans-serif;cursor:pointer}.tlb.on{background:var(--felt);color:#fff}
+.why{margin-left:3px;width:20px;height:20px;border-radius:50%;border:1px solid var(--line);background:none;color:var(--mut);font:700 11px Inter,sans-serif;cursor:pointer;padding:0}.why.on{background:var(--felt);color:#fff}
+.lnk2{background:none;border:0;color:inherit;text-decoration:underline;font:inherit;cursor:pointer;padding:0}
+.ctr strong.pkl{font:700 15px Inter,sans-serif}
 </style>
 </head>
 <body>
@@ -205,7 +252,7 @@ details.leer{margin:6px 0 16px}details.leer h4{margin:12px 0 2px}.rv .dia{margin
  <div id="dagtop" hidden></div>
  <div id="livetop" hidden></div>
  <div class="play" id="playgrid">
-  <div><div class="feltbar"><button class="btn sm2" data-a="fs" id="fsbtn">Volledig scherm</button></div><div class="felt" id="felt" aria-live="polite"></div></div>
+  <div><div class="feltbar"><button class="btn sm2" data-a="thema" aria-pressed="false">Weergave</button><button class="btn sm2" data-a="fs" id="fsbtn">Volledig scherm</button></div><div id="thpanel" class="panel" hidden></div><div class="felt" id="felt" aria-live="polite"></div></div>
   <div>
    <div class="panel" id="status"></div>
    <div class="lesinfo" id="lesinfo"></div>
@@ -324,6 +371,9 @@ details.leer{margin:6px 0 16px}details.leer h4{margin:12px 0 2px}.rv .dia{margin
  </div>
  <h2 style="margin-top:28px">Oefenen</h2>
  <div class="panel noprint" id="quiz"></div>
+ <h2 style="margin-top:28px">Conventies oefenen</h2>
+ <p>Oefen de afspraken van het uitgebreide systeem: Stayman, transfers, Jacoby 2SA, splinter, Michaels, Unusual 2SA en Blackwood. Het goede antwoord is wat de computer zou bieden.</p>
+ <div class="panel noprint" id="cquiz"></div>
 </div></section>
 
 <section id="v-sys" class="band" hidden><div class="in">
@@ -522,7 +572,7 @@ const FAN=['S','H','C','D'],DIA=['S','H','D','C'];
 const SYM={S:'♠',H:'♥',D:'♦',C:'♣'},SN={S:'schoppen',H:'harten',D:'ruiten',C:'klaveren'};
 const SEAT=['Noord','Oost','Zuid','West'];
 const red=s=>s==='H'||s==='D';
-const RN=r=>({14:'A',13:'H',12:'V',11:'B'})[r]||String(r);
+const RN=r=>((typeof TH!=='undefined'&&TH.en)?{14:'A',13:'K',12:'Q',11:'J'}:{14:'A',13:'H',12:'V',11:'B'})[r]||String(r);
 const RANKS='23456789TJQKA';
 const parse=str=>str.split('.').flatMap((g,i)=>[...g].map(ch=>({s:DIA[i],r:RANKS.indexOf(ch)+2})));
 const K=c=>c.s+c.r;
@@ -534,7 +584,7 @@ const suit=(h,s)=>h.filter(c=>c.s===s).sort((a,b)=>a.r-b.r);
 const hcp=h=>h.reduce((t,c)=>t+Math.max(0,c.r-10),0);
 const den=t=>t?SYM[t]:'SA';
 const cname=c=>SYM[c.s]+RN(c.r);
-const rs=s=>String(s).replace(/[♥♦]/g,m=>`<span class="rd">${m}</span>`);
+const rs=s=>String(s).replace(/[♥♦♣]/g,m=>m==='♣'?'<span class="kC">♣</span>':`<span class="rd${m==='♦'?' kD':''}">${m}</span>`);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
 const side=p=>p%2,pard=p=>(p+2)%4;
 const hash=s=>{let h=2166136261;for(const ch of String(s)){h^=ch.charCodeAt(0);h=Math.imul(h,16777619);}return h>>>0;};
@@ -650,7 +700,7 @@ function legal(g,p){const h=g.hands[p];if(!g.trick.length)return h;const f=h.fil
 const userSeats=g=>g.kind==='live'?lvSeats(g):side(g.decl)===side(g.me)?[g.decl,g.dummy]:[g.me];
 const ctl=(g,p)=>userSeats(g).includes(p);
 const dummyUp=g=>g.played.length>0||side(g.decl)===side(g.me);
-const visible=(g,p)=>g.phase==='auction'?p===g.me:(ctl(g,p)||g.open||g.done||p===g.me||(p===g.dummy&&dummyUp(g)));
+const visible=(g,p)=>g.phase==='auction'?(p===g.me||!!g.openAll):(ctl(g,p)||g.open||g.done||p===g.me||(p===g.dummy&&dummyUp(g)));
 const needOf=g=>g.need??6+g.level,totOf=g=>g.orig[0].length;
 const userTurn=g=>g.phase==='play'&&!g.done&&g.trick.length<4&&ctl(g,g.turn);
 
@@ -809,7 +859,7 @@ const majr=s=>s==='H'||s==='S';
 const Ln=(h,s)=>suit(h,s).length;
 const Mm=(lo,hi,len={},x={})=>Object.assign({lo,hi,len},x);
 function ast(A){let last=null,lp=-1,dbl=0;for(const x of A){if(!isCall(x.b)){last=x.b;lp=x.p;dbl=0;}else if(x.b==='X')dbl=1;else if(x.b==='XX')dbl=2;}return{last,lp,dbl};}
-function legalB(A,p){const st=ast(A),o=['P'];for(let l=1;l<=7;l++)for(const d of DEN){const b=l+d;if(!st.last||brank(b)>brank(st.last))o.push(b);}if(st.last&&side(st.lp)!==side(p)&&st.dbl===0)o.push('X');return o;}
+function legalB(A,p){const st=ast(A),o=['P'];for(let l=1;l<=7;l++)for(const d of DEN){const b=l+d;if(!st.last||brank(b)>brank(st.last))o.push(b);}if(st.last&&side(st.lp)!==side(p)&&st.dbl===0)o.push('X');if(st.last&&side(st.lp)===side(p)&&st.dbl===1)o.push('XX');return o;}
 function aucDone(A){const n=A.length;if(n<4)return false;if(A.every(x=>x.b==='P'))return true;return A[n-1].b==='P'&&A[n-2].b==='P'&&A[n-3].b==='P'&&A.some(x=>!isCall(x.b));}
 function contractOf(A){const st=ast(A);if(!st.last)return null;const d=st.last[1],sd=side(st.lp);const decl=A.find(x=>!isCall(x.b)&&x.b[1]===d&&side(x.p)===sd).p;return{level:+st.last[0],trump:d==='N'?null:d,dbl:st.dbl,decl};}
 const cheap=(A,s)=>{const st=ast(A);if(!st.last)return 1;for(let l=1;l<=7;l++)if(brank(l+s)>brank(st.last))return l;return 8;};
@@ -1230,6 +1280,117 @@ function ext(A,p){
    return{pick:h=>{const m=Ln(h,'C')>=Ln(h,'D')?'C':'D';const b=cheap(A,m)+m;return[b,`Mijn lage kleur is ${SN[m]}.`];},mean:b=>isCall(b)?null:Mm(0,37,{[b[1]]:5})};}
  return null;
 }
+
+/* ---------- weergave: kaarten, achterkant, speelveld ---------- */
+const TH_DEF={deck:'klassiek',k4:false,rug:'rood',veld:'groen',en:false,anim:true,geluid:false,rev:false};
+let TH={...TH_DEF};try{Object.assign(TH,JSON.parse(localStorage.getItem('bridge-thema'))||{});}catch(e){}
+function thApply(){const b=document.body;if(!b)return;b.dataset.deck=TH.deck;b.dataset.rug=TH.rug;b.dataset.veld=TH.veld;b.classList.toggle('k4',!!TH.k4);b.classList.toggle('noanim',!TH.anim);
+ const m=document.querySelector('meta[name="theme-color"]');if(m)m.content={groen:'#0f4c33',blauw:'#0d2f4f',bordeaux:'#4a0f1f',licht:'#0f4c33'}[TH.veld]||'#0f4c33';}
+function thSave(){try{localStorage.setItem('bridge-thema',JSON.stringify(TH));}catch(e){}thApply();}
+const THO=[['deck','Kaarten',[['klassiek','Klassiek'],['plat','Modern'],['groot','Grote tekens']]],['k4','Kleuren',[[false,'Twee kleuren'],[true,'Vier kleuren']]],
+ ['rug','Achterkant',[['rood','Rood'],['blauw','Blauw'],['groen','Groen'],['goud','Goud']]],['veld','Speelveld',[['groen','Groen'],['blauw','Blauw'],['bordeaux','Bordeaux'],['licht','Licht']]],
+ ['en','Tekens',[[false,'H V B'],[true,'K Q J']]],['anim','Beweging',[[true,'Aan'],[false,'Uit']]],['geluid','Geluid',[[false,'Uit'],[true,'Aan']]]];
+function themeHtml(){const pv=[{s:'S',r:14},{s:'H',r:13},{s:'D',r:12},{s:'C',r:11},{s:'S',r:10}];
+ return `<div class="thema"><div class="thprev"><div class="hand">${pv.map(c=>card(c)).join('')}</div><span class="back"></span></div>
+ ${THO.map(([k,l,os])=>`<div class="throw"><span>${l}</span><div class="seg" role="group" aria-label="${l}">${os.map(([v,t])=>`<button data-th="${k}:${v}" aria-pressed="${TH[k]===v}">${t}</button>`).join('')}</div></div>`).join('')}
+ <p class="sm">Je keuze wordt op dit toestel onthouden. Vier kleuren: ruiten oranje en klaveren groen, zodat je ze niet met harten en schoppen verwart. Bij K Q J veranderen alleen de kaarten, de uitleg blijft Nederlands.</p></div>`;}
+function renderTheme(){const el=$('thpanel');if(el&&!el.hidden)el.innerHTML=themeHtml();}
+/* ---------- geluid ---------- */
+let ACX=null;function snd(){if(!TH.geluid)return;try{ACX=ACX||new (window.AudioContext||window.webkitAudioContext)();const o=ACX.createOscillator(),g=ACX.createGain(),t=ACX.currentTime;
+ o.type='triangle';o.frequency.setValueAtTime(520,t);o.frequency.exponentialRampToValueAtTime(260,t+.07);g.gain.setValueAtTime(.12,t);g.gain.exponentialRampToValueAtTime(.001,t+.09);o.connect(g);g.connect(ACX.destination);o.start(t);o.stop(t+.1);}catch(e){}}
+let ANI=-1;
+/* ---------- terugkijken tijdens het spel: bieden en slagen ---------- */
+function tricksOf(g){const T=[];for(let i=0;i<g.seq.length;i+=4){const t=g.seq.slice(i,i+4);T.push({t,i,w:t.length===4?winner(t,g.trump).p:null});}return T;}
+function aucTableI(A,dealer,sel){const col=p=>(p+1)%4,rows=[];let row=['','','',''],c=col(dealer);
+ A.forEach((x,i)=>{row[c]=`<td><button class="ab${sel===i?' on':''}" data-am="${i}">${rs(bname(x.b))}</button></td>`;c++;if(c===4){rows.push(row);row=['','','',''];c=0;}});
+ if(row.some(x=>x))rows.push(row);
+ return `<div class="scroll"><table class="auc"><thead><tr><th>West</th><th>Noord</th><th>Oost</th><th>Zuid</th></tr></thead><tbody>${rows.map(r=>`<tr>${r.map(x=>x||'<td></td>').join('')}</tr>`).join('')}</tbody></table></div>`;}
+function reviewHtml(g){if(g.phase!=='play'&&!g.done)return'';const T=tricksOf(g);if(!g.auc&&!T.length)return'';
+ let am='';if(g.auc&&g.amSel!=null&&g.auc.A[g.amSel]){const x=g.auc.A[g.amSel],m=infer(g.auc.A).Ms[g.amSel];am=`<p class="sm"><strong>${SEAT[x.p]} ${rs(bname(x.b))}</strong>: ${m?rs(fmtM(m))||'geen bijzondere afspraak':x.b==='P'?'pas':'geen bijzondere afspraak'}.</p>`;}
+ const me=p=>userSeats(g).includes(p);
+ const tl=T.map((x,j)=>`<li><button class="tlb${g.peek===j?' on':''}" data-pk="${j}" aria-label="Toon slag ${j+1} op tafel">${j+1}</button><span>${x.t.map((y,k)=>`<span class="${y.p===x.w?'w':''}">${SEAT[y.p][0]} ${rs(cname(y.c))}${me(y.p)?'':`<button class="why${g.why===x.i+k?' on':''}" data-wy="${x.i+k}" aria-label="Waarom deze kaart?">?</button>`}</span>`).join(' ')}</span></li>`).join('');
+ const wy=g.why!=null&&g.seq[g.why]?`<div class="tip"><strong>${SEAT[g.seq[g.why].p]} ${rs(cname(g.seq[g.why].c))}.</strong> ${rs(whyCard(g,g.why))}</div>`:'';
+ return `<details class="rev" data-rev="1"${TH.rev?' open':''}><summary>Bieden en slagen terugkijken</summary>
+  ${g.auc?`<h4>Bieden</h4>${aucTableI(g.auc.A,g.auc.dealer,g.amSel)}${am||'<p class="sm">Tik op een bod voor de betekenis.</p>'}`:''}
+  ${T.length?`<h4>Slagen</h4><ol class="tl">${tl}</ol><p class="sm">Tik op een nummer om die slag op tafel te zien, en op ? voor de reden achter een kaart van de computer.</p>${wy}`:''}</details>`;}
+/* waarom speelde de computer deze kaart? een uitleg achteraf, met de bekende vuistregels */
+function whyCard(g,i){const x=g.seq[i],c=x.c,p=x.p,t0=i-i%4,tr=g.seq.slice(t0,i),before=g.seq.slice(0,i);
+ const H=g.orig[p].filter(y=>!before.some(z=>z.p===p&&same(z.c,y))),S=H.filter(y=>y.s===c.s).sort((a,b)=>b.r-a.r),def=side(p)!==side(g.decl),T=g.trump;
+ const gone=new Set(before.map(z=>K(z.c)));const seqTop=S[0]&&same(S[0],c)&&S[1]&&S[1].r===c.r-1;
+ const lowest=S.length&&same(S[S.length-1],c),pre='Zo kun je deze kaart lezen: ';
+ if(!tr.length){
+  if(i===0||(g.need==null&&before.length===0)){
+   if(T&&c.s===T)return pre+'troef uitkomen. Dat beperkt het aftroeven in de dummy.';
+   if(seqTop)return pre+'top van een reeks. Met bijvoorbeeld H-V-B kom je uit met de hoogste: dat kost geen slag en partner weet meteen wat je hebt.';
+   if(S.length>=4&&same(S[3],c))return pre+'de vierde van boven uit de langste kleur. Tegen SA wil je je lange kleur vrijspelen; partner kan aan de kaart zien hoeveel hoge kaarten er nog zijn.';
+   if(S.length<=2&&T&&same(S[0],c))return pre+'hoog uit een korte kleur, in de hoop dat partner later aan slag komt en hij deze kleur kan aftroeven.';
+   if(S.length>=3&&lowest)return pre+'een kleine kaart uit een kleur met een honneur, om de honneur niet weg te geven.';
+   return pre+'een rustige uitkomst die zo min mogelijk weggeeft.';}
+  if(!def){if(T&&c.s===T)return pre+'troef trekken, zodat de tegenstanders je slagen niet meer kunnen aftroeven.';
+   if(c.r===14||(S[0]&&same(S[0],c)&&[...Array(14-c.r)].every((_,k)=>gone.has(c.s+(c.r+1+k)))))return pre+'een vaste slag incasseren.';
+   return pre+'de leider speelt deze kleur om slagen te ontwikkelen, een snit te nemen of naar de andere hand over te steken.';}
+  const pl=before.filter((z,k)=>k%4===0&&z.p===pard(p)).map(z=>z.c.s);
+  if(pl.includes(c.s))return pre+'partners kleur teruggespeeld. Partner kwam daar eerder mee uit en heeft er waarschijnlijk lengte.';
+  if(seqTop||c.r===14)return pre+'een honneur van boven, om een slag te maken of de volgende kaart te promoveren.';
+  return pre+'de verdediger kiest een kleur waarin hij weinig kan weggeven.';}
+ const led=tr[0].c.s,cw=winner(tr,T),pw=side(cw.p)===side(p),after=winner([...tr,x],T),wins=after.p===p;
+ if(c.s!==led){if(T&&c.s===T)return wins?(tr.some(z=>z.c.s===T)?pre+'kan niet bekennen en troeft over: hoger dan de troef die er al lag.':pre+'kan niet bekennen en troeft af. Zo wint hij de slag.'):pre+'kan niet bekennen; een kleine troef was niet genoeg om te winnen.';
+  if(def)return pre+(c.r>=7&&c.r<=10?'afgooi. Een hoge kleine kaart is een seintje: deze kleur wil ik graag.':'afgooi van een kaart die hij niet nodig heeft. Een lage kaart zegt: geen interesse in deze kleur.');
+  return pre+'kan niet bekennen en gooit een overbodige kaart af.';}
+ const cheapest=wins&&S.filter(y=>{const t=winner([...tr,{p,c:y}],T);return t.p===p;}).every(y=>y.r>=c.r);
+ if(tr.length===1){if(tr[0].c.r>=11&&c.r>tr[0].c.r&&c.r>=12)return pre+'dekt een honneur met een honneur. Dat kost de leider een hoge kaart, zodat een lagere kaart bij jou of partner later een slag kan worden.';
+  if(lowest)return pre+'tweede hand laag. Partner zit nog achter de leider en kan de slag winnen.';if(wins)return pre+'neemt de slag direct, waarschijnlijk om te voorkomen dat de leider een slag ongestraft weggeeft.';}
+ if(tr.length===2){if(pw&&lowest)return pre+'partner wint de slag al, dus de laagste kaart volstaat.';
+  if(wins&&cheapest)return pre+'derde hand hoog, maar niet hoger dan nodig: de laagste kaart die de slag wint.';if(wins)return pre+'derde hand hoog.';if(lowest)return pre+'kan de slag niet winnen, dus de laagste kaart.';}
+ if(tr.length===3){if(pw&&lowest)return pre+'partner wint al, dus de laagste kaart.';if(wins&&cheapest)return pre+'wint de slag met de laagste kaart die het kan.';if(lowest)return pre+'kan de slag niet winnen, dus de laagste kaart.';}
+ if(def&&!wins&&!lowest)return pre+'een hogere kaart dan nodig: een seintje aan partner. Hoog-laag betekent aanmoedigen of een even aantal kaarten.';
+ if(!def&&!wins&&!lowest)return pre+'hij bewaart een kleine kaart om later naar de andere hand over te steken.';
+ return pre+'een gewone kaart in deze kleur.';}
+/* ---------- statistieken uit je toernooispellen ---------- */
+function statsHtml(){const D=[];for(let j=0;j<localStorage.length;j++){const key=localStorage.key(j);if(!/^bridge-dag:\d{4}-\d\d-\d\d$/.test(key))continue;const k=key.slice(11);let L={};try{L=JSON.parse(localStorage.getItem(key))||{};}catch(e){}
+  for(const [i,r] of Object.entries(L)){let t=null;try{t=JSON.parse(localStorage.getItem('bridge-dd:'+k+':'+i));}catch(e){}D.push({k,i:+i,r,t});}}
+ if(D.length<3)return'';const pct=(a,b)=>b?Math.round(100*a/b)+'%':'–';
+ const ours=D.filter(x=>x.r.con!=='P'&&'NS'.includes(x.r.decl)),mine=ours.filter(x=>x.r.decl==='S'),def=D.filter(x=>x.r.con!=='P'&&'EW'.includes(x.r.decl));
+ const need=r=>6+(+r.con[0]),made=x=>x.r.tricks>=need(x.r),kind=r=>{const l=+r.con[0],s=r.con[1];return l>=6?'Slem':s==='N'?'Sans Atout':'HS'.includes(s)?'Hoge kleur':'Lage kleur';};
+ const by={};for(const x of ours)(by[kind(x.r)]=by[kind(x.r)]||[]).push(x);
+ let hi=0,lo=0,ok=0,n=0;for(const x of ours){if(!x.t)continue;n++;const s=x.r.con[1],d='NESW'.indexOf(x.r.decl),dd=x.t[s]?.[d];if(dd==null)continue;
+  const best=Math.max(...['N','S','H','D','C'].flatMap(tr=>[0,2].map(q=>x.t[tr][q]-({N:9,S:10,H:10,D:11,C:11})[tr])));const sl=Math.max(...['N','S','H','D','C'].flatMap(tr=>[0,2].map(q=>x.t[tr][q])));
+  if(dd<need(x.r))hi++;else if((best>=0&&!(+x.r.con[0]>=4||x.r.con.startsWith('3N')))||(sl>=12&&+x.r.con[0]<6))lo++;else ok++;}
+ const row=(l,a,b,extra)=>`<tr><td>${l}</td><td>${b}</td><td>${pct(a,b)}</td>${extra!=null?`<td>${extra}</td>`:''}</tr>`;
+ return `<details class="leer" data-dgst="1"${DG.st?' open':''}><summary>Statistieken (${D.length} spellen)</summary>
+ <div class="scroll"><table><thead><tr><th></th><th>Spellen</th><th>Gehaald</th></tr></thead><tbody>
+ ${row('Jij als leider',mine.filter(made).length,mine.length)}${row('Partner (computer) als leider',ours.filter(x=>x.r.decl==='N'&&made(x)).length,ours.filter(x=>x.r.decl==='N').length)}
+ ${Object.entries(by).map(([l,xs])=>row('· '+l,xs.filter(made).length,xs.length)).join('')}
+ <tr><td>Jij in de verdediging: contract down</td><td>${def.length}</td><td>${pct(def.filter(x=>!made(x)).length,def.length)}</td></tr></tbody></table></div>
+ ${n?`<h4>Bieden, vergeleken met perfect spel</h4><p>Van ${n} contracten van jullie: <strong>${ok}</strong> goed geboden, <strong>${hi}</strong> te hoog (niet te maken), <strong>${lo}</strong> te laag (er zat een manche of slem in).</p><p class="sm">Perfect spel betekent: alsof iedereen alle kaarten kan zien. Te hoog kan dus soms toch een goede gok zijn geweest.</p>`:''}
+ </details>`;}
+/* ---------- conventies oefenen ---------- */
+let CQ={t:'sa',h:null,A:null,p:2,pick:null,ok:0,n:0};
+const CQT=[['sa','Partner opent 1SA'],['stay','Jij opent 1SA'],['jac','Steun voor 1♥/1♠'],['two','Tweekleurenspel'],['bw','Blackwood']];
+function cqMake(){const prev=BSYS;BSYS='uit';try{for(let k=0;k<30000;k++){const h=deck().slice(0,13),pts=hcp(h),L=s=>Ln(h,s),bal=DIA.every(s=>L(s)>=2)&&DIA.filter(s=>L(s)===2).length<=1;let A,p=2;
+  if(CQ.t==='sa'){if(pts>15||Math.random()<.35&&!(L('H')>=4||L('S')>=4))continue;A=[{p:0,b:'1N'},{p:1,b:'P'}];}
+  else if(CQ.t==='stay'){if(!bal||pts<15||pts>17)continue;A=[{p:2,b:'1N'},{p:3,b:'P'},{p:0,b:'2C'},{p:1,b:'P'}];}
+  else if(CQ.t==='jac'){const M=Math.random()<.5?'H':'S';if(L(M)<4||pts<13||pts>18)continue;A=[{p:0,b:'1'+M},{p:1,b:'P'}];}
+  else if(CQ.t==='two'){const O=FAN[Math.floor(Math.random()*4)];const ls=DIA.filter(s=>s!==O&&L(s)>=5);if(ls.length<2||pts<8||pts>16)continue;A=[{p:1,b:'1'+O}];}
+  else{const M=Math.random()<.5?'H':'S';if(L(M)<5||pts<12||pts>15||DIA.some(s=>L(s)<=1))continue;A=[{p:2,b:'1'+M},{p:3,b:'P'},{p:0,b:'2N'},{p:1,b:'P'},{p:2,b:'4'+M},{p:3,b:'P'},{p:0,b:'4N'},{p:1,b:'P'}];}
+  const [b,why]=choose(A,p,h);const m=handler(A,p).mean(b);if(['jac','two','bw'].includes(CQ.t)&&!(m&&m.art))continue;
+  Object.assign(CQ,{h,A,p,ans:b,why,m,pick:null});return;}}finally{BSYS=prev;}}
+function cqOpts(){const A=CQ.A,l=legalB(A,CQ.p),c={sa:['P','2C','2D','2H','2N','3N','4H','4S'],stay:['2D','2H','2S','2N'],bw:['5C','5D','5H','5S'],
+ jac:['2N','3'+A[0].b[1],'4'+A[0].b[1],...l.filter(b=>isSplinter(A[0].b,b))],two:['P','X','2'+A[0].b[1],'2N',...l.filter(b=>!isCall(b)&&+b[0]<=2&&b[1]!=='N'&&b[1]!==A[0].b[1]).slice(0,2)]}[CQ.t];
+ return [...new Set([CQ.ans,...c])].filter(b=>l.includes(b)).sort((a,b)=>(a==='P'?-2:a==='X'?-1:brank(a))-(b==='P'?-2:b==='X'?-1:brank(b)));}
+function renderCQ(){const el=$('cquiz');if(!el)return;if(!CQ.h)cqMake();const ex=CQ.m?fmtM(CQ.m):'';
+ el.innerHTML=`<div class="chips" role="group" aria-label="Soort vraag">${CQT.map(([k,l])=>`<button class="chip" data-cq="${k}" aria-pressed="${CQ.t===k}">${rs(l)}</button>`).join('')}</div>
+ ${aucTable(CQ.A,CQ.A[0].p,true)}<p class="sm">Jij zit ${SEAT[CQ.p]}.${CQ.t==='bw'?' Jullie spelen 1430: 5♣ = 1 of 4 sleutelkaarten, 5♦ = 0 of 3, 5♥ = 2 zonder troefvrouw, 5♠ = 2 met.':''}</p>
+ <div class="hand qh">${handRow(CQ.h)}</div><p class="sm">${hcp(CQ.h)} punten.</p>
+ <div class="row">${cqOpts().map(o=>`<button class="btn${CQ.pick?(o===CQ.ans?' good':o===CQ.pick?' bad':''):''}" data-cqa="${o}"${CQ.pick?' disabled':''}>${rs(bname(o))}</button>`).join('')}</div>
+ ${CQ.pick?`<div class="fb"><strong>${CQ.pick===CQ.ans?'Goed!':'Niet helemaal: het is '+rs(bname(CQ.ans))+'.'}</strong> ${rs(CQ.why)}${ex?` <span class="sm">(${rs(ex)})</span>`:''}</div><button class="btn pri" data-a="cqnext">Volgende hand</button>`:''}
+ <p class="sm">${CQ.ok} van ${CQ.n} goed.</p>`;}
+/* ---------- op je beginscherm ---------- */
+let INST=null;window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();INST=e;if(view==='puzzel')renderPuz();});
+function installHtml(){if(matchMedia('(display-mode: standalone)').matches||navigator.standalone)return'';
+ const ios=/iPhone|iPad|iPod/.test(navigator.userAgent);
+ return `<details class="leer"><summary>Bridge-avond op je beginscherm</summary><p>Zet de site als app op je telefoon. Dan staat hij tussen je andere apps en werken de lessen, vrij spelen en de dagpuzzel ook zonder internet.</p>
+ ${INST?'<button class="btn pri" data-a="install">Installeren</button>':ios?'<p>Op de iPhone: tik in Safari op de deelknop (het vierkantje met de pijl) en kies <strong>Zet op beginscherm</strong>.</p>':'<p>Op Android: open het menu van Chrome (de drie puntjes) en kies <strong>App installeren</strong> of <strong>Toevoegen aan startscherm</strong>.</p>'}</details>`;}
 
 /* ---------- workshops ---------- */
 /* Bieden in de spellen: P pas, X doublet, 1N enz. Handen: S.H.D.C. Alle spellen nagerekend met DDS. */
@@ -1704,7 +1865,7 @@ function renderPuz(){
   <div class="panel"><h3 style="margin-top:0">2. Bieden</h3><p>${rs(B.q)}</p><div class="hand qh">${handRow(B.h)}</div>${btns('b',B.opts,B.ans,A.b)}${fb(A.b,ok.b,(A.b!=null&&!ok.b?'Het is '+B.ans+'. ':'')+B.why)}</div>
   <div class="panel"><h3 style="margin-top:0">3. ${rs(P.title)}</h3><p>${rs(P.q)}</p>${diag}${btns('s',P.opts,String(P.k),A.s)}${fb(A.s,ok.s,(A.s!=null&&!ok.s?'Het goede antwoord is: '+P.opts[P.k]+'. ':'')+P.why)}${ddTxt}
    ${A.s!=null?`<div class="row"><button class="btn pri" data-a="pzplay">Speel het spel uit</button></div>`:''}</div>
-  </div>`;
+  </div>${installHtml()}`;
 }
 function renderPuzDeal(){const g=games.puz;if(!g||!g.pz){$('lesinfo').innerHTML='';return;}const P=pzOf(g.pz);
  $('lesinfo').innerHTML=`<h2>${rs(P.title)}</h2><p>${rs(P.q)}</p><details class="plan"><summary>Uitleg</summary><p>${rs(P.why)}</p></details>`;}
@@ -1712,7 +1873,7 @@ function renderPuzDeal(){const g=games.puz;if(!g||!g.pz){$('lesinfo').innerHTML=
 /* ---------- samen bieden ---------- */
 let SB={code:'',n:1,me:2,opp:'p',A:[],pass:false,dd:null,ddKey:'',sys:'uit'};
 const sbDealer=n=>(n-1)%4;
-function sbHands(code,n){const R=mulberry(hash('samen:'+code.trim().toLowerCase()+':'+n)),d=deck(R);return[0,1,2,3].map(i=>d.slice(i*13,i*13+13));}
+function sbHands(code,n){if(SB.dag)return dagDeals(SB.dag)[(n-1)%12];const R=mulberry(hash('samen:'+code.trim().toLowerCase()+':'+n)),d=deck(R);return[0,1,2,3].map(i=>d.slice(i*13,i*13+13));}
 const sbAuc=()=>SB.A.map((b,i)=>({p:(sbDealer(SB.n)+i)%4,b}));
 const sbTurn=()=>(sbDealer(SB.n)+SB.A.length)%4;
 function sbAdvance(){const H=sbHands(SB.code,SB.n);for(let i=0;i<60;i++){const A=sbAuc();if(aucDone(A))return;const p=sbTurn();if(side(p)===0)return;SB.A.push(SB.opp==='c'?choose(A,p,H[p])[0]:'P');}}
@@ -1733,13 +1894,16 @@ function renderSamen(){
   <p>Na het bieden zien jullie alle vier de handen, hoeveel slagen er met perfect spel in elke kleur te halen zijn, en hoe de computer het spel met het spiekbriefje zou bieden.</p>
   <div class="form"><label class="f">Code (kies samen een woord)<input id="sbcode" value="${esc(SB.code||'')}" autocomplete="off" placeholder="bijvoorbeeld dinsdag"></label>
   <label class="f">Jij zit<select id="sbme"><option value="2"${SB.me===2?' selected':''}>Zuid</option><option value="0"${SB.me===0?' selected':''}>Noord</option></select></label>
+  <label class="f">Spellen<select id="sbset"><option value="oefen"${!SB.dag?' selected':''}>oefenspellen bij de code</option><option value="dag"${SB.dag?' selected':''}${SUPA.url?'':' disabled'}>het dagtoernooi van vandaag, samen</option></select></label>
+  <label class="f">Je naam (voor de stand)<input id="sbname" value="${esc(DG.name)}" maxlength="14" autocomplete="off"></label>
   <label class="f">Hoe<select id="sbmode"><option value="live"${SB.live!==false&&SUPA.url?' selected':''}${SUPA.url?'':' disabled'}>live, allebei online</option><option value="link"${SB.live===false||!SUPA.url?' selected':''}>via links</option></select></label>
   <label class="f">Tegenstanders<select id="sbopp"><option value="p"${SB.opp==='p'?' selected':''}>passen altijd</option><option value="c"${SB.opp==='c'?' selected':''}>computer biedt mee</option></select></label>
   <label class="f">Systeem (voor de tip en de computer)<select id="sbsys"><option value="uit"${SB.sys!=='basis'?' selected':''}>uitgebreid</option><option value="basis"${SB.sys==='basis'?' selected':''}>spiekbriefje</option></select></label>
   <label class="f">Spel<input id="sbn" inputmode="numeric" size="4" value="${SB.n}"></label><button class="btn pri" data-a="sbstart">Start</button></div>
+  <p class="sm"><strong>Dagtoernooi samen:</strong> jullie spelen live de twaalf spellen van vandaag als Noord-Zuid tegen de computer. Jullie komen als paar in de stand van het dagtoernooi, bijvoorbeeld 'Anna & Bert'. De computer biedt dan altijd mee, met het uitgebreide systeem.</p>
   <p class="sm">Met dezelfde code en hetzelfde spelnummer krijgen jullie altijd dezelfde kaarten. Kies 'passen altijd' om rustig jullie eigen bieden te oefenen, of laat de computer meebieden voor de oefening met tussenbiedingen. Het werkt op vertrouwen: wie de link verandert, kan ook de andere hand zien.</p>`;return;}
  const H=sbHands(SB.code,SB.n),dealer=sbDealer(SB.n),A=sbAuc(),done=aucDone(A),turn=sbTurn(),me=SB.me,pt=pard(me);
- const head=`<div class="top"><div><h2>Samen bieden · spel ${SB.n}</h2><p class="sm" style="margin:0">Code ${esc(SB.code)} · jij zit ${SEAT[me]}, partner ${SEAT[pt]} · gever ${SEAT[dealer]} · tegenstanders ${SB.opp==='c'?'bieden mee':'passen'} · systeem ${SB.sys==='basis'?'spiekbriefje':'uitgebreid'}. Niemand is kwetsbaar.</p></div><button class="btn" data-a="sbquit">Andere code</button></div>`;
+ const head=`<div class="top"><div><h2>${SB.dag?`Dagtoernooi samen · spel ${SB.n} van 12`:`Samen bieden · spel ${SB.n}`}</h2><p class="sm" style="margin:0">Code ${esc(SB.code)} · jij zit ${SEAT[me]}, partner ${SEAT[pt]} · gever ${SEAT[dealer]} · tegenstanders ${SB.opp==='c'?'bieden mee':'passen'} · systeem ${SB.sys==='basis'?'spiekbriefje':'uitgebreid'}. ${vulTxt(SB.dag?vulOf(SB.n):null)}</p></div><button class="btn" data-a="sbquit">Andere code</button></div>`;
  const {Ms}=infer(A);
  const log=A.map((x,i)=>x.b==='P'&&!Ms[i]?'':`<li><strong>${SEAT[x.p]} ${rs(bname(x.b))}</strong>${Ms[i]?': '+rs(fmtM(Ms[i])):''}</li>`).join('');
  if(SB.pass){el.innerHTML=head+`<div class="panel"><h3 style="margin-top:0">Geef het toestel aan ${SEAT[me]}</h3><p>${SEAT[pd(me)]}, niet kijken. ${SEAT[me]}: tik op de knop om je kaarten te zien.</p><button class="btn pri" data-a="sbshow">Ik ben ${SEAT[me]}</button></div>`;return;}
@@ -1750,14 +1914,14 @@ function renderSamen(){
   const cs=x=>x?`${rs(x.level+den(x.trump))}${x.dbl?(x.dbl===2?'XX':'X'):''} door ${SEAT[x.decl]}`:'iedereen past';
   let made='';if(c&&SB.dd&&!SB.dd.err&&side(c.decl)===0){const tr=SB.dd[c.trump||'N'];made=` Met perfect spel haalt Noord-Zuid in ${rs(den(c.trump))} ${tr} slagen: ${tr>=6+c.level?'het contract is te maken':'dat is te weinig'}. De tabel geldt voor de beste leider van jullie twee.`;}
   box=`<div class="panel"><h3 style="margin-top:0">Eindcontract: ${cs(c)}</h3><p>${made}</p>${ddT}
-   <p>De computer biedt dit spel met het spiekbriefje zo: ${CA.map(x=>rs(bname(x.b))).join(' – ')}. Dat wordt ${cs(cc)}.</p>
+   <p>De computer biedt dit spel met ${SB.sys==='basis'?'het spiekbriefje':'het uitgebreide systeem'} zo: ${CA.map(x=>rs(bname(x.b))).join(' – ')}. Dat wordt ${cs(cc)}.</p>
    ${dia(H,`<strong>${c?rs(c.level+den(c.trump)):'–'}</strong>${c?SEAT[c.decl]+' speelt':''}`)}
-   <div class="row" style="margin-top:12px">${SB.live?`${c&&side(c.decl)===0?`<button class="btn pri" data-a="lvplay">${LV.state&&LV.state.play?'Terug naar het spel':'Speel het samen uit'}</button>`:''}<button class="btn" data-a="sbnext">Volgend spel</button>`:`<button class="btn pri" data-a="sbnext">Volgend spel</button><button class="btn" data-a="sbsend" data-z="${pt}">Stuur de uitslag naar ${SEAT[pt]}</button>${c?'<button class="btn" data-a="sbplay">Speel dit spel</button>':''}`}</div></div>`;
+   <div class="row" style="margin-top:12px">${SB.live?`${c?`<button class="btn pri" data-a="lvplay">${LV.state&&LV.state.play?'Terug naar het spel':SB.dag?'Speel het spel':'Speel het samen uit'}</button>`:''}${SB.dag&&SB.n>=12?'<a class="btn" href="#toernooi">Naar de stand</a>':'<button class="btn" data-a="sbnext">Volgend spel</button>'}`:`<button class="btn pri" data-a="sbnext">Volgend spel</button><button class="btn" data-a="sbsend" data-z="${pt}">Stuur de uitslag naar ${SEAT[pt]}</button>${c?'<button class="btn" data-a="sbplay">Speel dit spel</button>':''}`}</div></div>`;
   sbDD();}
  else if(turn===me){const leg=new Set(legalB(A,me)),st=ast(A),minL=st.last?+st.last[0]:1,lv=[];
   for(let l=minL;l<=7;l++)lv.push(['C','D','H','S','N'].map(d=>{const b=l+d;return`<button class="btn bb1" data-sbb="${b}"${leg.has(b)?'':' disabled'}>${rs(bname(b))}</button>`;}).join(''));
-  const hint=SB.hint?choose(A,me,H[me]):null;
-  box=`<p class="msg">Jouw beurt om te bieden.</p><div class="bb">${lv.join('')}</div><div class="row"><button class="btn" data-sbb="P">Pas</button><button class="btn" data-sbb="X"${leg.has('X')?'':' disabled'}>Doublet</button><button class="btn" data-sbb="XX"${leg.has('XX')?'':' disabled'}>Redoublet</button><button class="btn" data-a="sbhint" aria-pressed="${!!SB.hint}">Tip</button></div>${hint?`<div class="tip">Het spiekbriefje zegt: <strong>${rs(bname(hint[0]))}</strong>. ${rs(hint[1])}</div>`:''}`;}
+  const hint=SB.hint&&!SB.dag?choose(A,me,H[me]):null;
+  box=`<p class="msg">Jouw beurt om te bieden.</p><div class="bb">${lv.join('')}</div><div class="row"><button class="btn" data-sbb="P">Pas</button><button class="btn" data-sbb="X"${leg.has('X')?'':' disabled'}>Doublet</button><button class="btn" data-sbb="XX"${leg.has('XX')?'':' disabled'}>Redoublet</button>${SB.dag?'':`<button class="btn" data-a="sbhint" aria-pressed="${!!SB.hint}">Tip</button>`}</div>${hint?`<div class="tip">${SB.sys==='basis'?'Het spiekbriefje zegt':'De computer zou bieden'}: <strong>${rs(bname(hint[0]))}</strong>. ${rs(hint[1])}</div>`:''}`;}
  else if(SB.live){box=`<div class="panel"><h3 style="margin-top:0">${SEAT[turn]} is aan de beurt</h3><p>${side(turn)===side(me)?`Wachten tot je partner biedt…`:'De computer biedt…'}</p><p class="sm">Live verbonden met code ${esc(SB.code)}. ${LV.err?esc(LV.err):''}</p></div>`;}
  else{const link=sbLink(pt);
   box=`<div class="panel"><h3 style="margin-top:0">${SEAT[pt]} is aan de beurt</h3><p>Stuur deze link naar je partner. Daarmee ziet ${SEAT[pt]} zijn eigen hand en het bieden tot nu toe.</p>
@@ -1776,7 +1940,8 @@ async function sbSend(z,done){const link=sbLink(z),txt=done?`Bridge-avond, samen
 /* Supabase: vul hier de projectlink en de publieke (anon) sleutel in. Leeg = alleen lokaal. */
 const SUPA={url:'https://oblvouckpcjfxknmkdkg.supabase.co',key:'sb_publishable_yyKoEbHRUzVF0JzdBU9HkQ_kZH2LbjX'};
 const DGN=12;
-let DG={day:dayKey(0),name:(()=>{try{return localStorage.getItem('bridge-naam')||'';}catch(e){return'';}})(),field:{},busy:false,err:'',dd:{}};
+let DG={day:dayKey(0),name:(()=>{try{return localStorage.getItem('bridge-naam')||'';}catch(e){return'';}})(),field:{},busy:false,err:'',dd:{},club:(()=>{try{return localStorage.getItem('bridge-club')||'';}catch(e){return'';}})(),scope:'alle'};
+const fld=k=>(DG.field[k]||[]).filter(r=>DG.scope!=='club'||!DG.club||(r.club||'').toLowerCase()===DG.club.toLowerCase());
 const dayOff=k=>dayNum(k)-dayNum(dayKey(0));
 function dagDeals(k){const R=mulberry(hash('dag:'+k));return Array.from({length:DGN},()=>{const d=deck(R);return[0,1,2,3].map(i=>d.slice(i*13,i*13+13));});}
 function dagGame(k,i){const g=newGame({H:dagDeals(k)[i],phase:'auction',auc:{A:[],dealer:i%4},kind:'dag',seed:'dag:'+k+':'+i});g.dag=[k,i];g.vul=vulOf(i+1);return g;}
@@ -1786,12 +1951,12 @@ const conStr=r=>r.con==='P'?'Gepast':rs(r.con[0]+den(r.con[1]==='N'?null:r.con[1
 function dagRecord(g){const [k,i]=g.dag,A=g.auc.A,c=contractOf(A);
  const r=c?{con:c.level+(c.trump||'N')+(c.dbl===2?'XX':c.dbl?'X':''),decl:'NESW'[c.decl],tricks:side(c.decl)===0?g.ns:g.ew,score:nsScore(g)}:{con:'P',decl:'',tricks:0,score:0};
  r.auc=A.map(x=>x.b).join('-');r.play=c?playStr(g):'';const L=dagLoad(k);if(L[i])return;L[i]=r;dagSave(k,L);
- const name=DG.name.trim();if(SUPA.url&&name){const row={day:k,board:i+1,name,con:r.con,decl:r.decl,tricks:r.tricks,score:r.score,auction:r.auc,play:r.play};
+ const name=DG.name.trim();if(SUPA.url&&name){const row={day:k,board:i+1,name,con:r.con,decl:r.decl,tricks:r.tricks,score:r.score,auction:r.auc,play:r.play,...(DG.club?{club:DG.club}:{})};
   const post=b=>fetch(SUPA.url+'/rest/v1/results',{method:'POST',headers:{apikey:SUPA.key,'Content-Type':'application/json',Prefer:'return=minimal'},body:JSON.stringify(b)});
-  post(row).then(x=>{if(x.status===400){const {play,...rest}=row;return post(rest);}}).then(()=>dagFetch(true)).catch(()=>{});}
+  post(row).then(x=>{if(x.status===400){const {play,club,...rest}=row;return post(rest);}}).then(()=>dagFetch(true)).catch(()=>{});}
  renderDag();}
 async function dagFetch(force){const k=DG.day;if(!SUPA.url||DG.busy||(!force&&DG.field[k]))return;DG.busy=true;
- try{const r=await fetch(`${SUPA.url}/rest/v1/results?day=eq.${k}&select=board,name,con,decl,tricks,score,auction,play&limit=5000`,{headers:{apikey:SUPA.key}});
+ try{const r=await fetch(`${SUPA.url}/rest/v1/results?day=eq.${k}&select=board,name,con,decl,tricks,score,auction,play,club&limit=5000`,{headers:{apikey:SUPA.key}});
   if(r.status===400){const r2=await fetch(`${SUPA.url}/rest/v1/results?day=eq.${k}&select=board,name,con,decl,tricks,score,auction&limit=5000`,{headers:{apikey:SUPA.key}});if(r2.ok){DG.field[k]=await r2.json();DG.err='';DG.busy=false;if(view==='toernooi'){renderDag();renderDagInfo();}return;}}
   if(!r.ok)throw new Error('status '+r.status);DG.field[k]=await r.json();DG.err='';}catch(e){DG.err='De uitslagen van anderen konden niet geladen worden.';}
  DG.busy=false;if(view==='toernooi'){renderDag();renderDagInfo();}}
@@ -1806,7 +1971,7 @@ function compRes(k,i,t){const H=dagDeals(k)[i],A=compAuc(H,i%4),c=contractOf(A);
  return{name:'Computer',con:c.level+(c.trump||'N')+(c.dbl===2?'XX':c.dbl?'X':''),decl:'NESW'[c.decl],tricks:tr,score:ns?sc:-sc,comp:true};}
 function fieldOf(k,i){const me=dagLoad(k)[i],out=[],name=DG.name.trim()||'Jij';
  if(me)out.push({...me,name,me:true});
- for(const r of (DG.field[k]||[]))if(r.board===i+1&&r.name!==name)out.push(r);
+ for(const r of fld(k))if(r.board===i+1&&r.name!==name)out.push(r);
  const t=DG.dd[k+':'+i];if(t)out.push(compRes(k,i,t));return out;}
 function mpOf(list){return list.map(a=>{if(list.length<2)return null;let p=0;for(const b of list)if(b!==a)p+=a.score>b.score?2:a.score===b.score?1:0;return Math.round(100*p/(2*(list.length-1)));});}
 function renderDag(){
@@ -1816,19 +1981,20 @@ function renderDag(){
  const cards=Array.from({length:DGN},(_,i)=>{const r=L[i],f=r?fieldOf(k,i):null,m=f?mpOf(f)[0]:null,on=games.dag&&games.dag.dag&&games.dag.dag[0]===k&&games.dag.dag[1]===i;
   return `<button class="dgb${r?' done':''}${on?' on':''}" data-dg="${i}"><strong>Spel ${i+1}</strong><span>gever ${SEAT[i%4]} · ${(v=>v[0]&&v[1]?'allen kw.':v[0]?'NZ kw.':v[1]?'OW kw.':'niemand kw.')(vulOf(i+1))}</span><span>${r?`${conStr(r)}${r.decl?' '+r.decl:''}${r.con!=='P'?' · '+r.tricks+' sl.':''} · ${r.score>0?'+':''}${r.score}${m!=null?' · '+m+'%':''}`:on?'bezig':'nog spelen'}</span></button>`;}).join('');
  // ranking van de dag
- let rank='';const F=DG.field[k]||[];
+ let rank='';const F=fld(k);
  if(F.length||done){const by={};for(const r of F){(by[r.name]=by[r.name]||[]).push(r);}const nm=DG.name.trim()||'Jij';by[nm]=Object.entries(L).map(([i,r])=>({...r,board:+i+1}));
   const rows=Object.entries(by).map(([n,rs0])=>{const ps=rs0.map(r=>{const f=fieldOf(k,r.board-1);const j=f.findIndex(x=>(x.name===n)||(x.me&&n===nm));return j>=0?mpOf(f)[j]:null;}).filter(x=>x!=null);
    return{n,cnt:rs0.length,p:ps.length?Math.round(ps.reduce((a,b)=>a+b,0)/ps.length):null};}).sort((a,b)=>(b.p??-1)-(a.p??-1));
-  rank=`<h3>Stand van de dag</h3><div class="scroll"><table><thead><tr><th>Speler</th><th>Spellen</th><th>Gemiddeld</th></tr></thead><tbody>${rows.map(r=>`<tr${r.n===nm?' class="me"':''}><td>${esc(r.n)}</td><td>${r.cnt}</td><td>${r.p==null?'–':r.p+'%'}</td></tr>`).join('')}</tbody></table></div>
+  rank=`<h3>Stand van de dag${DG.scope==='club'&&DG.club?' · club '+esc(DG.club):''}</h3><div class="scroll"><table><thead><tr><th>Speler</th><th>Spellen</th><th>Gemiddeld</th></tr></thead><tbody>${rows.map(r=>`<tr${r.n===nm?' class="me"':''}><td>${esc(r.n)}</td><td>${r.cnt}</td><td>${r.p==null?'–':r.p+'%'}</td></tr>`).join('')}</tbody></table></div>
   <p class="sm">Per spel vergelijk je je score met iedereen die het spel speelde, en met de computer die het met het uitgebreide systeem biedt. Een score van 50% is gemiddeld.</p>`;}
  const srv=SUPA.url?(DG.err?`<p class="sm">${DG.err} <button class="btn sm2" data-a="dfetch">Opnieuw</button></p>`:`<p class="sm">Uitslagen van anderen worden gedeeld. ${DG.name.trim()?'':'<strong>Vul je naam in</strong> om mee te doen in de stand.'}</p>`):
   `<p class="sm">De gedeelde uitslagen staan nog niet aan. Je ziet nu je eigen uitslagen en die van de computer.</p>`;
  $('dagtop').innerHTML=`<div class="top"><div><h2>Dagtoernooi</h2><p class="sm" style="margin:0">Elke dag twaalf nieuwe spellen. Jij zit Zuid, de computer speelt de andere drie handen en biedt met het uitgebreide systeem. Iedereen krijgt op dezelfde dag dezelfde spellen. Hebben jullie het contract, dan speel jij beide handen.</p></div>
   <div class="row" style="align-items:center;margin:0"><button class="btn" data-dgd="-1" aria-label="Vorige dag"${dayOff(k)<=-30?' disabled':''}>‹</button><strong style="min-width:13ch;text-align:center">${dayOff(k)===0?'Vandaag':dayLabel(k)}</strong><button class="btn" data-dgd="1" aria-label="Volgende dag"${dayOff(k)>=0?' disabled':''}>›</button></div></div>
-  <div class="form"><label class="f">Je naam<input id="dname" value="${esc(DG.name)}" autocomplete="off" maxlength="30"></label><button class="btn" data-a="dname">Opslaan</button></div>
+  <div class="form"><label class="f">Je naam<input id="dname" value="${esc(DG.name)}" autocomplete="off" maxlength="30"></label><label class="f">Clubcode (mag leeg)<input id="dclub" value="${esc(DG.club)}" autocomplete="off" maxlength="30" placeholder="bijv. bc-de-troef"></label><button class="btn" data-a="dname">Opslaan</button></div>
+  ${DG.club?`<div class="seg" role="group" aria-label="Wie in de stand"><button data-dsc="alle" aria-pressed="${DG.scope!=='club'}">Iedereen</button><button data-dsc="club" aria-pressed="${DG.scope==='club'}">Alleen club ${esc(DG.club)}</button></div>`:''}
   ${srv}<p><strong>${done} van ${DGN} gespeeld</strong>${avg!=null?`, gemiddeld ${avg}%`:''}.</p>
-  <div class="dgg">${cards}</div>${leerHtml()}${rank}<details class="leer"${DG.open?' open':''} data-dgopen="1"><summary>Week, maand en jouw verloop</summary>${SUPA.url?`<h3>Stand van de week</h3>${rangeTable('week')}<h3>Stand van de maand</h3>${rangeTable('maand')}`:''}${histHtml()||'<p class="sm">Je verloop verschijnt zodra je op twee dagen gespeeld hebt.</p>'}</details>`;
+  <div class="dgg">${cards}</div>${leerHtml()}${statsHtml()}${rank}<details class="leer"${DG.open?' open':''} data-dgopen="1"><summary>Week, maand en jouw verloop</summary>${SUPA.url?`<h3>Stand van de week</h3>${rangeTable('week')}<h3>Stand van de maand</h3>${rangeTable('maand')}`:''}${histHtml()||'<p class="sm">Je verloop verschijnt zodra je op twee dagen gespeeld hebt.</p>'}</details>`;
  if(avg!=null){try{const H=JSON.parse(localStorage.getItem('bridge-dagavg'))||{};if(H[k]!==avg){H[k]=avg;localStorage.setItem('bridge-dagavg',JSON.stringify(H));}}catch(e){}}
 }
 async function renderDagInfo(){const g=games.dag;if(!g||!g.dag){$('lesinfo').innerHTML='';return;}const [k,i]=g.dag;
@@ -1890,10 +2056,10 @@ function leerHtml(){const L=leerLoad();if(!L.length)return'';const by={};for(con
 /* ---------- stand over een week of maand, en je eigen verloop ---------- */
 DG.rng='dag';DG.rows={};
 async function dagRange(r){if(!SUPA.url)return;const n=r==='week'?7:30,from=dayKey(-(n-1)),key=r+':'+from;if(DG.rows[key])return;DG.rows[key]='laden';
- try{const x=await fetch(`${SUPA.url}/rest/v1/results?day=gte.${from}&select=day,board,name,score&limit=20000`,{headers:{apikey:SUPA.key}});DG.rows[key]=x.ok?await x.json():[];}catch(e){DG.rows[key]=[];}
+ try{const x=await fetch(`${SUPA.url}/rest/v1/results?day=gte.${from}&select=day,board,name,score,club&limit=20000`,{headers:{apikey:SUPA.key}});DG.rows[key]=x.ok?await x.json():[];}catch(e){DG.rows[key]=[];}
  if(view==='toernooi')renderDag();}
 function rangeTable(r){const n=r==='week'?7:30,from=dayKey(-(n-1)),rows=DG.rows[r+':'+from];if(!rows||rows==='laden'){dagRange(r);return'<p class="sm">Laden…</p>';}
- const by={};for(const x of rows)(by[x.day+':'+x.board]=by[x.day+':'+x.board]||[]).push(x);const P={};
+ const by={};for(const x of rows.filter(x=>DG.scope!=='club'||!DG.club||(x.club||'').toLowerCase()===DG.club.toLowerCase()))(by[x.day+':'+x.board]=by[x.day+':'+x.board]||[]).push(x);const P={};
  for(const list of Object.values(by)){if(list.length<2)continue;const mp=mpOf(list);list.forEach((x,j)=>{(P[x.name]=P[x.name]||[]).push(mp[j]);});}
  const T=Object.entries(P).map(([nm,a])=>({nm,c:a.length,p:Math.round(a.reduce((s,v)=>s+v,0)/a.length)})).filter(x=>x.c>=(r==='week'?6:12)).sort((a,b)=>b.p-a.p);
  if(!T.length)return`<p class="sm">Nog te weinig spellen om een ${r}stand te maken. Je komt erin vanaf ${r==='week'?6:12} gespeelde spellen.</p>`;
@@ -1920,23 +2086,26 @@ async function lvReq(method,q,body,pref){const r=await fetch(`${SUPA.url}/rest/v
  if(!r.ok)throw new Error('status '+r.status);const t=await r.text();return t?JSON.parse(t):null;}
 async function lvStart(){LV.err='';const k=lvKey();
  try{const ex=await lvReq('GET',`?code=eq.${encodeURIComponent(k)}&select=state,v`);
-  if(ex&&ex.length){LV.state=ex[0].state;LV.v=ex[0].v;}
-  else{LV.state={n:SB.n,opp:SB.opp,sys:SB.sys,A:[],seq:[],play:false,host:'NESW'[SB.me]};LV.v=1;await lvReq('POST','',{code:k,state:LV.state,v:1},'return=minimal');}
+  const nm=(DG.name.trim()||SEAT[SB.me]).slice(0,14);
+  if(ex&&ex.length){LV.state=ex[0].state;LV.v=ex[0].v;LV.state.names={...(LV.state.names||{}),['NESW'[SB.me]]:nm};await lvPush();}
+  else{LV.state={n:SB.n,opp:SB.opp,sys:SB.sys,dag:SB.dag||null,A:[],seq:[],play:false,host:'NESW'[SB.me],names:{['NESW'[SB.me]]:nm}};LV.v=1;await lvReq('POST','',{code:k,state:LV.state,v:1},'return=minimal');}
   lvApply();lvPoll();}catch(e){LV.err='Live samen bieden lukte niet: de tabel in Supabase ontbreekt misschien nog.';SB.live=false;renderSamen();}}
 async function lvPush(){if(!SB.live||!LV.state)return;const old=LV.v;
  try{const r=await lvReq('PATCH',`?code=eq.${encodeURIComponent(lvKey())}&v=eq.${old}`,{state:LV.state,v:old+1,updated_at:new Date().toISOString()},'return=representation');
   if(r&&r.length){LV.v=old+1;}else await lvPull();}catch(e){LV.err='Verbinding verbroken, opnieuw proberen…';}}
 async function lvPull(){try{const r=await lvReq('GET',`?code=eq.${encodeURIComponent(lvKey())}&select=state,v`);if(r&&r.length&&r[0].v!==LV.v){LV.state=r[0].state;LV.v=r[0].v;lvApply();}LV.err='';}catch(e){LV.err='Verbinding verbroken, opnieuw proberen…';}}
 function lvPoll(){clearTimeout(LV.timer);if(!SB.live)return;LV.timer=setTimeout(async()=>{if(SB.live&&(view==='samen'||view==='samenspel')&&!LV.busy){LV.busy=true;await lvPull();LV.busy=false;}lvPoll();},1300);}
-function lvApply(){const s=LV.state;if(!s)return;SB.n=s.n;SB.opp=s.opp;SB.sys=s.sys||'uit';SB.A=s.A.slice();
+function lvApply(){const s=LV.state;if(!s)return;SB.n=s.n;SB.opp=s.opp;SB.sys=s.sys||'uit';SB.dag=s.dag||null;SB.A=s.A.slice();
+ if(lvHost()&&s.dag&&aucDone(sbAuc())&&!contractOf(sbAuc()))lvRecord(null);
  /* de gastheer biedt en speelt voor de tegenstanders */
  if(lvHost()&&!aucDone(sbAuc())&&side(sbTurn())===1){sbAdvance();s.A=SB.A.slice();lvPush();}
  if(s.play){const g=lvBuild();if(!games.live||games.live.seq.length!==g.seq.length||games.live.seed!==g.seed){tok++;games.live=g;}
+  if(games.live.done)lvRecord(games.live);
   if(view!=='samenspel'&&!LV.hold){location.hash='#samenspel';return;}if(view==='samenspel'){render();flow();}}
  else if(view==='samenspel'){games.live=null;location.hash='#samen';return;}
  if(view==='samen')renderSamen();}
 function lvBuild(){const s=LV.state,A=sbAuc(),c=contractOf(A),H=sbHands(SB.code,s.n);
- const g=newGame({H,level:c.level,trump:c.trump,decl:c.decl,me:SB.me,kind:'live',seed:'live:'+lvKey()+':'+s.n});g.dbl=c.dbl;g.auc={A,dealer:sbDealer(s.n)};
+ const g=newGame({H,level:c.level,trump:c.trump,decl:c.decl,me:SB.me,kind:'live',seed:'live:'+lvKey()+':'+s.n});g.dbl=c.dbl;g.auc={A,dealer:sbDealer(s.n)};g.vul=s.dag?vulOf(s.n):null;
  for(const k of s.seq){const cd=card1(k),p=g.turn,h=g.hands[p];const x=h.find(y=>same(y,cd));if(!x)break;g.hands[p]=h.filter(y=>!same(y,cd));if(!g.trick.length&&!g.leads[p])g.leads[p]=cd.s;g.trick.push({p,c:cd});g.played.push(cd);g.seq.push({p,c:cd});g.turn=(p+1)%4;
   if(g.trick.length===4){const w=winner(g.trick,g.trump);if(side(w.p)===0)g.ns++;else g.ew++;g.res.push(side(w.p)===0?'ns':'ew');g.last=g.trick;g.trick=[];g.turn=w.p;if(!g.hands[0].length)g.done=true;}}
  return g;}
@@ -1945,6 +2114,12 @@ const lvSeats=g=>g.me===g.decl?[g.decl,g.dummy]:g.me===g.dummy?[]:[g.me];
 const lvBot=(g,p)=>lvHost()&&side(p)!==side(SB.me);
 function renderLive(){const g=games.live;if(!g){$('livetop').innerHTML='';return;}
  $('livetop').innerHTML=`<div class="top"><div><h2>Samen spelen · spel ${SB.n}</h2><p class="sm" style="margin:0">Jij zit ${SEAT[SB.me]}, je partner ${SEAT[pard(SB.me)]}. De computer speelt Oost en West. ${g.me===g.dummy?'Jij bent de dummy: je partner speelt.':''} ${LV.err?esc(LV.err):''}</p></div><button class="btn" data-a="lvback">Terug naar het bieden</button></div>`;}
+function lvRecord(g){const s=LV.state;if(!s||!s.dag||!lvHost()||!SUPA.url)return;LV.rec=LV.rec||{};const key=s.dag+':'+s.n;if(LV.rec[key])return;LV.rec[key]=1;
+ const A=sbAuc(),c=contractOf(A),nm=`${(s.names&&s.names.S)||'Zuid'} & ${(s.names&&s.names.N)||'Noord'}`.slice(0,30);let r;
+ if(!c||!g)r={con:'P',decl:'',tricks:0,score:0};else{const tr=side(c.decl)===0?g.ns:g.ew,sc=score(c.level,c.trump,c.dbl||0,tr,vulOf(s.n)[side(c.decl)]);r={con:c.level+(c.trump||'N')+(c.dbl===2?'XX':c.dbl?'X':''),decl:'NESW'[c.decl],tricks:tr,score:side(c.decl)===0?sc:-sc};}
+ const row={day:s.dag,board:s.n,name:nm,...r,auction:A.map(x=>x.b).join('-'),play:c&&g?playStr(g):'',...(DG.club?{club:DG.club}:{})};
+ const post=b=>fetch(SUPA.url+'/rest/v1/results',{method:'POST',headers:{apikey:SUPA.key,'Content-Type':'application/json',Prefer:'return=minimal'},body:JSON.stringify(b)});
+ post(row).then(x=>{if(x.status===400){const {play,club,...rest}=row;return post(rest);}}).catch(()=>{});}
 
 /* ---------- toestand ---------- */
 let games={les:null,vrij:null,wed:null,ws:null,puz:null,dag:null,live:null},mode='les',view='lessen',li=0,tok=0;
@@ -1959,12 +2134,13 @@ function play(g,p,c){
  if(!g.trick.length&&!g.leads[p])g.leads[p]=c.s;
  g.trick.push({p,c});g.played.push(c);g.seq.push({p,c});g.turn=(p+1)%4;
  if(g.kind==='live')lvPlayed(g);
+ g.peek=null;snd();
  if(g===cur()){render();flow();}
 }
 function resolve(g){
  const w=winner(g.trick,g.trump);if(side(w.p)===0)g.ns++;else g.ew++;
  g.res.push(side(w.p)===0?'ns':'ew');g.last=g.trick;g.trick=[];g.turn=w.p;
- if(!g.hands[0].length){g.done=true;if(g.kind==='wed')wedRecord(g);if(g.kind==='dag')dagRecord(g);if(wOk)analyse(g);}
+ if(!g.hands[0].length){g.done=true;if(g.kind==='wed')wedRecord(g);if(g.kind==='dag')dagRecord(g);if(g.kind==='live')lvRecord(g);if(wOk)analyse(g);}
  render();flow();
 }
 function flow(){
@@ -1984,10 +2160,10 @@ function auctionFlow(g){
 
 /* ---------- tekenen ---------- */
 function card(c,o={}){
- const cls=`cd${red(c.s)?' r':''}${o.gap?' gap':''}`,inner=`<b>${RN(c.r)}</b><b>${SYM[c.s]}</b><i>${SYM[c.s]}</i>`;
+ const cls=`cd s${c.s}${red(c.s)?' r':''}${o.gap?' gap':''}${o.nw?' nw':''}`,inner=`<b>${RN(c.r)}</b><b>${SYM[c.s]}</b><i>${SYM[c.s]}</i>`;
  return o.ok?`<button class="${cls}" data-p="${o.p}" data-k="${K(c)}" aria-label="${SN[c.s]} ${RN(c.r)}">${inner}</button>`:`<span class="${cls}" aria-label="${SN[c.s]} ${RN(c.r)}">${inner}</span>`;
 }
-const slip=(h,T)=>`<div class="slip">${(T?[T,...DIA.filter(x=>x!==T)]:DIA).map(s=>`<div><span class="${red(s)?'rd':''}">${SYM[s]}</span> ${suit(h,s).reverse().map(c=>RN(c.r)).join(' ')||'–'}</div>`).join('')}</div>`;
+const slip=(h,T)=>`<div class="slip">${(T?[T,...DIA.filter(x=>x!==T)]:DIA).map(s=>`<div><span class="${red(s)?'rd ':''}k${s}">${SYM[s]}</span> ${suit(h,s).reverse().map(c=>RN(c.r)).join(' ')||'–'}</div>`).join('')}</div>`;
 const handRow=(h,ok,p,T)=>{const f=fanT(h,T);return f.map((c,i)=>card(c,{ok:ok&&ok.has(K(c)),gap:i>0&&f[i-1].s!==c.s,p})).join('');};
 const dia=(H,mid)=>`<div class="dia"><div class="dn"><em>Noord</em>${slip(H[0])}</div><div class="dw"><em>West</em>${slip(H[3])}</div><div class="dc">${mid||''}</div><div class="de"><em>Oost</em>${slip(H[1])}</div><div class="ds"><em>Zuid</em>${slip(H[2])}</div></div>`;
 const cstr=g=>g.need!=null?rs(g.trump?SYM[g.trump]+' troef':'SA'):rs(g.level+den(g.trump))+(g.dbl===2?'XX':g.dbl?'X':'');
@@ -2000,8 +2176,10 @@ function renderTable(){
   if(!visible(g,p))return lb+`<div class="pile">${n?'<span class="back"></span>':''}<span>${n} kaart${n===1?'':'en'}</span></div>`;
   if(ps==='s'||ps==='n'){const L=ut&&g.turn===p?new Set(legal(g,p).map(K)):null;return lb+`<div class="hand${L?' act':''}">${handRow(g.hands[p],L,p,TT)}</div>`;}
   return lb+slip(g.hands[p],TT);};
- const at={};for(const x of g.trick)at[pos(x.p)]=card(x.c);
- const ctr=g.phase==='bid'?`<strong>?</strong><span>kies contract</span>`:g.phase==='auction'?`<strong>…</strong><span>bieden</span>`:g.phase==='passout'?`<strong>–</strong><span>gepast</span>`:`<strong>${cstr(g)}</strong><span>${SEAT[g.decl][0]} · ${g.ns} – ${g.ew}</span>`;
+ const at={},TR=tricksOf(g),pk=g.peek!=null&&TR[g.peek]?TR[g.peek]:null,lastC=g.trick[g.trick.length-1];
+ if(pk)for(const x of pk.t)at[pos(x.p)]=card(x.c);else for(const x of g.trick)at[pos(x.p)]=card(x.c,{nw:x===lastC&&ANI!==g.seq.length});
+ if(!pk)ANI=g.seq.length;
+ const ctr=pk?`<strong class="pkl">Slag ${g.peek+1}</strong><span>${pk.w!=null?SEAT[pk.w]+' won':''} · <button class="lnk2" data-pk="${g.peek}">terug</button></span>`:g.phase==='bid'?`<strong>?</strong><span>kies contract</span>`:g.phase==='auction'?`<strong>…</strong><span>bieden</span>`:g.phase==='passout'?`<strong>–</strong><span>gepast</span>`:`<strong>${cstr(g)}</strong><span>${SEAT[g.decl][0]} · ${g.ns} – ${g.ew}</span>`;
  const by={};for(let p=0;p<4;p++)by[pos(p)]=seat(p);
  $('felt').innerHTML=`<div class="st n">${by.n}</div><div class="st w">${by.w}</div><div class="mid"><div class="trk"><div class="tn">${at.n||''}</div><div class="tw">${at.w||''}</div><div class="ctr">${ctr}</div><div class="te">${at.e||''}</div><div class="ts">${at.s||''}</div></div></div><div class="st e">${by.e}</div><div class="st s">${by.s}</div>`;
 }
@@ -2032,7 +2210,7 @@ function auctionPanel(g){
  let box='';
  if(!done&&turn===g.me){const leg=new Set(legalB(A,g.me)),st=ast(A),minL=st.last?+st.last[0]:1;
   const lv=[];for(let l=minL;l<=7;l++)lv.push(`${['C','D','H','S','N'].map(d=>{const b=l+d;return`<button class="btn bb1" data-bid="${b}"${leg.has(b)?'':' disabled'}>${rs(bname(b))}</button>`;}).join('')}`);
-  box=`<p class="msg">Jouw beurt om te bieden.</p><div class="bb">${lv.join('')}</div><div class="row"><button class="btn" data-bid="P">Pas</button><button class="btn" data-bid="X"${leg.has('X')?'':' disabled'}>Doublet</button><button class="btn" data-a="bhint" aria-pressed="${!!g.bhint}">Tip</button></div>${g.bhint?`<div class="tip">Het spiekbriefje zegt: <strong>${rs(bname(choose(A,g.me,g.orig[g.me])[0]))}</strong>. ${rs(choose(A,g.me,g.orig[g.me])[1])}</div>`:''}`;}
+  box=`<p class="msg">Jouw beurt om te bieden.</p><div class="bb">${lv.join('')}</div><div class="row"><button class="btn" data-bid="P">Pas</button><button class="btn" data-bid="X"${leg.has('X')?'':' disabled'}>Doublet</button>${leg.has('XX')?'<button class="btn" data-bid="XX">Redoublet</button>':''}<button class="btn" data-a="bhint" aria-pressed="${!!g.bhint}">Tip</button></div>${g.bhint?`<div class="tip">Het spiekbriefje zegt: <strong>${rs(bname(choose(A,g.me,g.orig[g.me])[0]))}</strong>. ${rs(choose(A,g.me,g.orig[g.me])[1])}</div>`:''}`;}
  else if(!done)box=`<p class="msg">${SEAT[turn]} denkt na…</p>`;
  return `<h3 style="margin-top:0">Bieden</h3><p class="sm">Gever: ${SEAT[g.auc.dealer]}. ${vulTxt(g.vul)}</p>
  ${aucTable(A,g.auc.dealer,!done)}
@@ -2079,9 +2257,9 @@ function statusHtml(g){
  <p class="sm">Noord-Zuid ${g.ns}, Oost-West ${g.ew}.${defend?` De leider heeft er ${need} nodig.`:g.need!=null?` Je hebt ${need===tot?'alle ':''}${need} slagen nodig.`:` Rood omrand: je ${need}e slag, die heb je nodig voor ${rs(g.level+den(g.trump))}.`}</p>
  ${last}
  <div class="row">${wedNext}${strict?'':`<button class="btn" data-a="undo"${g.hist.length&&!g.done?'':' disabled'}>Ongedaan maken</button>`}${!strict?'<button class="btn" data-a="again">Opnieuw</button>':''}<button class="btn" data-a="open" aria-pressed="${g.open}"${strict&&!g.done?' disabled':''}>Open kaarten</button><button class="btn" data-a="tip" aria-pressed="${g.tip}">Tip</button>${!g.done&&g.need==null&&side(g.turn)===side(g.me)&&ctl(g,g.turn)&&g.played.length?'<button class="btn" data-a="claim" aria-pressed="'+!!g.claimOpen+'">Claim</button>':''}${g.kind==='vrij'?'<button class="btn pri" data-a="new">Nieuw spel</button>':''}</div>
- ${g.claimOpen&&!g.done?claimHtml(g):''}${tip}${end}${g.kind==='dag'&&g.done?chanceHtml(g):''}${strRow(g)}`;
+ ${g.claimOpen&&!g.done?claimHtml(g):''}${tip}${reviewHtml(g)}${end}${g.kind==='dag'&&g.done?'<div class="row"><button class="btn" data-a="dopen">Speel dit spel opnieuw met open kaarten</button></div>':''}${g.kind==='dag'&&g.done?chanceHtml(g):''}${strRow(g)}`;
 }
-const renderStatus=()=>{if((view==='lessen'||view==='spelen'||view==='wedstrijd'||view==='workshops'||view==='puzzel'||view==='toernooi')&&cur())$('status').innerHTML=statusHtml(cur());};
+const renderStatus=()=>{if((view==='lessen'||view==='spelen'||view==='wedstrijd'||view==='workshops'||view==='puzzel'||view==='toernooi'||view==='samenspel')&&cur())$('status').innerHTML=statusHtml(cur());};
 function renderLesson(){
  const L=LES[li],lc=cname({s:(L.lead||'S2')[0],r:RANKS.indexOf((L.lead||'S2')[1])+2});
  $('chips').innerHTML=LES.map((x,i)=>`<button class="chip" data-l="${i}" aria-pressed="${i===li}">${i+1}. ${x.name}</button>`).join('');
@@ -2179,17 +2357,28 @@ function route(){
   if(mode==='ws')renderWs();if(mode==='les')renderLesson();$('vrijtop').hidden=mode!=='vrij';$('wedtop').hidden=mode!=='wed';$('wedboard').hidden=mode!=='wed';
   $('playgrid').hidden=(mode==='wed'&&(!W.on||!games.wed))||(mode==='ws'&&!games.ws)||(mode==='puz'&&!games.puz)||(mode==='dag'&&!games.dag)||(mode==='live'&&!games.live);
   if(!$('playgrid').hidden){render();flow();}}
- if(view==='bieden')renderQ();
+ if(view==='bieden'){renderQ();renderCQ();}
  if(view==='samen')renderSamen();
  if(view==='toernooi')dagFetch(false);
 }
 function restore(g,s){s.hist=g.hist;s.open=g.open;s.tip=g.tip;s.ana=null;games[mode]=s;tok++;render();flow();}
-document.addEventListener('toggle',e=>{if(e.target.dataset&&e.target.dataset.dgopen)DG.open=e.target.open;},true);
+document.addEventListener('toggle',e=>{const d=e.target.dataset;if(!d)return;if(d.dgopen)DG.open=e.target.open;if(d.dgst)DG.st=e.target.open;if(d.rev&&TH.rev!==e.target.open){TH.rev=e.target.open;thSave();}},true);
 document.addEventListener('input',e=>{const t=e.target;if(t.id==='wcode')W.code=t.value;else if(t.id==='wname')W.name=t.value;else if(t.id==='wn')W.n=+t.value;});
 document.addEventListener('click',async e=>{
  const gl=e.target.closest('[data-gol]');if(gl){li=+gl.dataset.gol;games.les=lessonGame(li,true);return;}
  const gw=e.target.closest('[data-gow]');if(gw){const i=WS.findIndex(x=>x.id===gw.dataset.gow);if(i>=0)wi=i;return;}
  const b=e.target.closest('button');if(!b)return;const g=cur(),ds=b.dataset;
+ if(ds.th){const i=ds.th.indexOf(':'),k=ds.th.slice(0,i),v=ds.th.slice(i+1);TH[k]=v==='true'?true:v==='false'?false:v;thSave();renderTheme();render();if(view==='bieden'){renderQ();renderCQ();}return;}
+ if(ds.am!==undefined&&g){g.amSel=g.amSel===+ds.am?null:+ds.am;renderStatus();return;}
+ if(ds.pk!==undefined&&g){g.peek=g.peek===+ds.pk?null:+ds.pk;render();return;}
+ if(ds.wy!==undefined&&g){g.why=g.why===+ds.wy?null:+ds.wy;renderStatus();return;}
+ if(ds.dsc){DG.scope=ds.dsc;DG.rows={};renderDag();if(games.dag)renderDagInfo();return;}
+ if(ds.cq){CQ.t=ds.cq;CQ.h=null;renderCQ();return;}
+ if(ds.cqa){if(CQ.pick)return;CQ.pick=ds.cqa;CQ.n++;if(ds.cqa===CQ.ans)CQ.ok++;renderCQ();return;}
+ if(ds.a==='cqnext'){CQ.h=null;renderCQ();return;}
+ if(ds.a==='thema'){const el=$('thpanel');el.hidden=!el.hidden;b.setAttribute('aria-pressed',!el.hidden);renderTheme();return;}
+ if(ds.a==='install'&&INST){INST.prompt();INST=null;return;}
+ if(ds.a==='dopen'&&g&&g.kind==='dag'){const n=newGame({H:g.orig.map(h=>h.slice()),phase:'auction',auc:{A:[],dealer:g.auc.dealer},kind:'vrij'});n.vul=g.vul;n.open=true;n.openAll=true;S.kind='bied';games.vrij=n;location.hash='#spelen';return;}
  if(ds.k){const p=+ds.p,c=g.hands[p].find(x=>K(x)===ds.k);if(!c||!userTurn(g)||g.turn!==p)return;const{hist,...rest}=g;g.hist.push(JSON.stringify({...rest,ana:null}));play(g,p,c);return;}
  if(ds.bid){if(g.phase!=='auction'||(g.auc.dealer+g.auc.A.length)%4!==g.me||!legalB(g.auc.A,g.me).includes(ds.bid))return;g.auc.A.push({p:g.me,b:ds.bid});g.bhint=false;render();auctionFlow(g);return;}
  if(ds.l!==undefined){li=+ds.l;tok++;games.les=lessonGame(li,games.les?games.les.open:true);renderLesson();render();flow();return;}
@@ -2216,10 +2405,12 @@ document.addEventListener('click',async e=>{
  else if(a==='pzplay'){tok++;games.puz=pzGame(dayKey(PO));route();$('playgrid').scrollIntoView({behavior:'smooth',block:'start'});}
  else if(a==='pzshare'){const k=dayKey(PO),A=pzLoad()[k]||{},T1=telQ(k),B=bidQ(k),P=pzOf(k);const sq=[A.t===T1.ans,A.b===B.ans,A.s===String(P.k)].map(x=>x?'🟩':'🟥').join('');const txt=`Bridge-avond dagpuzzel ${dayLabel(k)}: ${sq}`,url=location.origin+location.pathname+'#puzzel';
   try{if(navigator.share){await navigator.share({text:txt,url});return;}}catch(err){if(err&&err.name==='AbortError')return;}try{await navigator.clipboard.writeText(txt+'\n'+url);b.textContent='Gekopieerd';}catch(err){b.textContent=txt;}}
- else if(a==='sbstart'){const c=$('sbcode').value.trim();if(!c){$('sbcode').focus();return;}SB={...SB,code:c,me:+$('sbme').value,opp:$('sbopp').value,sys:$('sbsys').value,n:Math.max(1,parseInt($('sbn').value)||1),A:[],pass:false,hint:false,live:$('sbmode').value==='live'&&!!SUPA.url};if(SB.live){renderSamen();lvStart();}else{sbAdvance();sbSync();renderSamen();}}
+ else if(a==='sbstart'){const c=$('sbcode').value.trim();if(!c){$('sbcode').focus();return;}SB={...SB,code:c,me:+$('sbme').value,opp:$('sbopp').value,sys:$('sbsys').value,n:Math.max(1,parseInt($('sbn').value)||1),A:[],pass:false,hint:false,live:$('sbmode').value==='live'&&!!SUPA.url,dag:null};if($('sbset').value==='dag'&&SUPA.url){Object.assign(SB,{dag:dayKey(0),live:true,opp:'c',sys:'uit'});}
+ {const nm=$('sbname').value.trim().slice(0,30);if(nm&&nm!==DG.name){DG.name=nm;try{localStorage.setItem('bridge-naam',nm);}catch(e){}}}
+if(SB.live){renderSamen();lvStart();}else{sbAdvance();sbSync();renderSamen();}}
  else if(a==='lvplay'){LV.hold=false;if(LV.state&&!LV.state.play){LV.state.play=true;LV.state.seq=[];lvPush();}lvApply();}
  else if(a==='lvback'){LV.hold=true;location.hash='#samen';}
- else if(a==='sbquit'){SB={...SB,code:'',A:[],pass:false,live:false};clearTimeout(LV.timer);LV.state=null;games.live=null;history.replaceState(null,'','#samen');renderSamen();}
+ else if(a==='sbquit'){SB={...SB,code:'',A:[],pass:false,live:false,dag:null};clearTimeout(LV.timer);LV.state=null;games.live=null;history.replaceState(null,'','#samen');renderSamen();}
  else if(a==='sbnext'){SB.n++;SB.A=[];SB.hint=false;if(SB.live&&LV.state){LV.state={...LV.state,n:SB.n,A:[],seq:[],play:false};LV.hold=false;games.live=null;}sbAdvance();if(SB.live&&LV.state){LV.state.A=SB.A.slice();lvPush();}sbSync();renderSamen();window.scrollTo({top:0});}
  else if(a==='sbhint'){SB.hint=!SB.hint;renderSamen();}
  else if(a==='sbswap'){SB.me=pard(SB.me);SB.pass=true;SB.hint=false;sbSync();renderSamen();}
@@ -2227,7 +2418,7 @@ document.addEventListener('click',async e=>{
  else if(a==='sbsend'){const r=await sbSend(+ds.z,aucDone(sbAuc()));if(r&&r!=='gedeeld'){b.textContent=r;setTimeout(()=>{b.textContent='Delen of kopiëren';},2500);}}
  else if(a==='sbplay'){const A=sbAuc(),c=contractOf(A);if(!c)return;tok++;const n=newGame({H:sbHands(SB.code,SB.n),level:c.level,trump:c.trump,decl:c.decl,me:SB.me,kind:'vrij',seed:'samen:'+SB.code+':'+SB.n});n.dbl=c.dbl;n.auc={A,dealer:sbDealer(SB.n)};games.vrij=n;location.hash='#spelen';}
  else if(a==='dnext'){const L=dagLoad(DG.day),i=[...Array(DGN).keys()].find(j=>!L[j]);if(i==null){games.dag=null;route();$('dagtop').scrollIntoView({behavior:'smooth'});}else{tok++;games.dag=dagGame(DG.day,i);route();$('playgrid').scrollIntoView({behavior:'smooth',block:'start'});}}
- else if(a==='dname'){const v=$('dname').value.trim().slice(0,30);if(!v){$('dname').focus();return;}DG.name=v;try{localStorage.setItem('bridge-naam',v);}catch(e){}renderDag();}
+ else if(a==='dname'){const v=$('dname').value.trim().slice(0,30);if(!v){$('dname').focus();return;}DG.name=v;DG.club=($('dclub')?$('dclub').value:'').trim().slice(0,30);try{localStorage.setItem('bridge-naam',v);localStorage.setItem('bridge-club',DG.club);}catch(e){}DG.rows={};renderDag();renderDagInfo&&games.dag&&renderDagInfo();}
  else if(a==='dfetch')dagFetch(true);
  else if(a==='fs')setFs(!$('playgrid').classList.contains('fs'));
  else if(a==='open'){g.open=!g.open;render();}
@@ -2248,7 +2439,8 @@ document.addEventListener('click',async e=>{
 });
 function start(d){
  if(d&&d.games){games=d.games;li=d.li||0;if(d.Q)Q=d.Q;if(d.S)S=d.S;if(d.W)W=d.W;if(d.wi!=null)wi=d.wi;if(d.WQ)WQ=d.WQ;if(d.SB)SB=d.SB;if(d.PO!=null)PO=d.PO;}
- startWorker();renderLesson();renderSheets();route();
+ thApply();startWorker();renderLesson();renderSheets();route();
+ if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 }
 function setFs(on){const el=$('playgrid');if(!el)return;el.classList.toggle('fs',on);document.body.classList.toggle('fsb',on);const b=$('fsbtn');if(b)b.textContent=on?'Sluit volledig scherm':'Volledig scherm';
  try{if(on&&!document.fullscreenElement&&document.documentElement.requestFullscreen)document.documentElement.requestFullscreen().catch(()=>{});else if(!on&&document.fullscreenElement)document.exitFullscreen().catch(()=>{});}catch(e){}}

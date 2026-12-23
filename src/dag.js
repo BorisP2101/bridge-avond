@@ -2,7 +2,8 @@
 /* Supabase: vul hier de projectlink en de publieke (anon) sleutel in. Leeg = alleen lokaal. */
 const SUPA={url:'https://oblvouckpcjfxknmkdkg.supabase.co',key:'sb_publishable_yyKoEbHRUzVF0JzdBU9HkQ_kZH2LbjX'};
 const DGN=12;
-let DG={day:dayKey(0),name:(()=>{try{return localStorage.getItem('bridge-naam')||'';}catch(e){return'';}})(),field:{},busy:false,err:'',dd:{}};
+let DG={day:dayKey(0),name:(()=>{try{return localStorage.getItem('bridge-naam')||'';}catch(e){return'';}})(),field:{},busy:false,err:'',dd:{},club:(()=>{try{return localStorage.getItem('bridge-club')||'';}catch(e){return'';}})(),scope:'alle'};
+const fld=k=>(DG.field[k]||[]).filter(r=>DG.scope!=='club'||!DG.club||(r.club||'').toLowerCase()===DG.club.toLowerCase());
 const dayOff=k=>dayNum(k)-dayNum(dayKey(0));
 function dagDeals(k){const R=mulberry(hash('dag:'+k));return Array.from({length:DGN},()=>{const d=deck(R);return[0,1,2,3].map(i=>d.slice(i*13,i*13+13));});}
 function dagGame(k,i){const g=newGame({H:dagDeals(k)[i],phase:'auction',auc:{A:[],dealer:i%4},kind:'dag',seed:'dag:'+k+':'+i});g.dag=[k,i];g.vul=vulOf(i+1);return g;}
@@ -12,12 +13,12 @@ const conStr=r=>r.con==='P'?'Gepast':rs(r.con[0]+den(r.con[1]==='N'?null:r.con[1
 function dagRecord(g){const [k,i]=g.dag,A=g.auc.A,c=contractOf(A);
  const r=c?{con:c.level+(c.trump||'N')+(c.dbl===2?'XX':c.dbl?'X':''),decl:'NESW'[c.decl],tricks:side(c.decl)===0?g.ns:g.ew,score:nsScore(g)}:{con:'P',decl:'',tricks:0,score:0};
  r.auc=A.map(x=>x.b).join('-');r.play=c?playStr(g):'';const L=dagLoad(k);if(L[i])return;L[i]=r;dagSave(k,L);
- const name=DG.name.trim();if(SUPA.url&&name){const row={day:k,board:i+1,name,con:r.con,decl:r.decl,tricks:r.tricks,score:r.score,auction:r.auc,play:r.play};
+ const name=DG.name.trim();if(SUPA.url&&name){const row={day:k,board:i+1,name,con:r.con,decl:r.decl,tricks:r.tricks,score:r.score,auction:r.auc,play:r.play,...(DG.club?{club:DG.club}:{})};
   const post=b=>fetch(SUPA.url+'/rest/v1/results',{method:'POST',headers:{apikey:SUPA.key,'Content-Type':'application/json',Prefer:'return=minimal'},body:JSON.stringify(b)});
-  post(row).then(x=>{if(x.status===400){const {play,...rest}=row;return post(rest);}}).then(()=>dagFetch(true)).catch(()=>{});}
+  post(row).then(x=>{if(x.status===400){const {play,club,...rest}=row;return post(rest);}}).then(()=>dagFetch(true)).catch(()=>{});}
  renderDag();}
 async function dagFetch(force){const k=DG.day;if(!SUPA.url||DG.busy||(!force&&DG.field[k]))return;DG.busy=true;
- try{const r=await fetch(`${SUPA.url}/rest/v1/results?day=eq.${k}&select=board,name,con,decl,tricks,score,auction,play&limit=5000`,{headers:{apikey:SUPA.key}});
+ try{const r=await fetch(`${SUPA.url}/rest/v1/results?day=eq.${k}&select=board,name,con,decl,tricks,score,auction,play,club&limit=5000`,{headers:{apikey:SUPA.key}});
   if(r.status===400){const r2=await fetch(`${SUPA.url}/rest/v1/results?day=eq.${k}&select=board,name,con,decl,tricks,score,auction&limit=5000`,{headers:{apikey:SUPA.key}});if(r2.ok){DG.field[k]=await r2.json();DG.err='';DG.busy=false;if(view==='toernooi'){renderDag();renderDagInfo();}return;}}
   if(!r.ok)throw new Error('status '+r.status);DG.field[k]=await r.json();DG.err='';}catch(e){DG.err='De uitslagen van anderen konden niet geladen worden.';}
  DG.busy=false;if(view==='toernooi'){renderDag();renderDagInfo();}}
@@ -32,7 +33,7 @@ function compRes(k,i,t){const H=dagDeals(k)[i],A=compAuc(H,i%4),c=contractOf(A);
  return{name:'Computer',con:c.level+(c.trump||'N')+(c.dbl===2?'XX':c.dbl?'X':''),decl:'NESW'[c.decl],tricks:tr,score:ns?sc:-sc,comp:true};}
 function fieldOf(k,i){const me=dagLoad(k)[i],out=[],name=DG.name.trim()||'Jij';
  if(me)out.push({...me,name,me:true});
- for(const r of (DG.field[k]||[]))if(r.board===i+1&&r.name!==name)out.push(r);
+ for(const r of fld(k))if(r.board===i+1&&r.name!==name)out.push(r);
  const t=DG.dd[k+':'+i];if(t)out.push(compRes(k,i,t));return out;}
 function mpOf(list){return list.map(a=>{if(list.length<2)return null;let p=0;for(const b of list)if(b!==a)p+=a.score>b.score?2:a.score===b.score?1:0;return Math.round(100*p/(2*(list.length-1)));});}
 function renderDag(){
@@ -42,19 +43,20 @@ function renderDag(){
  const cards=Array.from({length:DGN},(_,i)=>{const r=L[i],f=r?fieldOf(k,i):null,m=f?mpOf(f)[0]:null,on=games.dag&&games.dag.dag&&games.dag.dag[0]===k&&games.dag.dag[1]===i;
   return `<button class="dgb${r?' done':''}${on?' on':''}" data-dg="${i}"><strong>Spel ${i+1}</strong><span>gever ${SEAT[i%4]} · ${(v=>v[0]&&v[1]?'allen kw.':v[0]?'NZ kw.':v[1]?'OW kw.':'niemand kw.')(vulOf(i+1))}</span><span>${r?`${conStr(r)}${r.decl?' '+r.decl:''}${r.con!=='P'?' · '+r.tricks+' sl.':''} · ${r.score>0?'+':''}${r.score}${m!=null?' · '+m+'%':''}`:on?'bezig':'nog spelen'}</span></button>`;}).join('');
  // ranking van de dag
- let rank='';const F=DG.field[k]||[];
+ let rank='';const F=fld(k);
  if(F.length||done){const by={};for(const r of F){(by[r.name]=by[r.name]||[]).push(r);}const nm=DG.name.trim()||'Jij';by[nm]=Object.entries(L).map(([i,r])=>({...r,board:+i+1}));
   const rows=Object.entries(by).map(([n,rs0])=>{const ps=rs0.map(r=>{const f=fieldOf(k,r.board-1);const j=f.findIndex(x=>(x.name===n)||(x.me&&n===nm));return j>=0?mpOf(f)[j]:null;}).filter(x=>x!=null);
    return{n,cnt:rs0.length,p:ps.length?Math.round(ps.reduce((a,b)=>a+b,0)/ps.length):null};}).sort((a,b)=>(b.p??-1)-(a.p??-1));
-  rank=`<h3>Stand van de dag</h3><div class="scroll"><table><thead><tr><th>Speler</th><th>Spellen</th><th>Gemiddeld</th></tr></thead><tbody>${rows.map(r=>`<tr${r.n===nm?' class="me"':''}><td>${esc(r.n)}</td><td>${r.cnt}</td><td>${r.p==null?'–':r.p+'%'}</td></tr>`).join('')}</tbody></table></div>
+  rank=`<h3>Stand van de dag${DG.scope==='club'&&DG.club?' · club '+esc(DG.club):''}</h3><div class="scroll"><table><thead><tr><th>Speler</th><th>Spellen</th><th>Gemiddeld</th></tr></thead><tbody>${rows.map(r=>`<tr${r.n===nm?' class="me"':''}><td>${esc(r.n)}</td><td>${r.cnt}</td><td>${r.p==null?'–':r.p+'%'}</td></tr>`).join('')}</tbody></table></div>
   <p class="sm">Per spel vergelijk je je score met iedereen die het spel speelde, en met de computer die het met het uitgebreide systeem biedt. Een score van 50% is gemiddeld.</p>`;}
  const srv=SUPA.url?(DG.err?`<p class="sm">${DG.err} <button class="btn sm2" data-a="dfetch">Opnieuw</button></p>`:`<p class="sm">Uitslagen van anderen worden gedeeld. ${DG.name.trim()?'':'<strong>Vul je naam in</strong> om mee te doen in de stand.'}</p>`):
   `<p class="sm">De gedeelde uitslagen staan nog niet aan. Je ziet nu je eigen uitslagen en die van de computer.</p>`;
  $('dagtop').innerHTML=`<div class="top"><div><h2>Dagtoernooi</h2><p class="sm" style="margin:0">Elke dag twaalf nieuwe spellen. Jij zit Zuid, de computer speelt de andere drie handen en biedt met het uitgebreide systeem. Iedereen krijgt op dezelfde dag dezelfde spellen. Hebben jullie het contract, dan speel jij beide handen.</p></div>
   <div class="row" style="align-items:center;margin:0"><button class="btn" data-dgd="-1" aria-label="Vorige dag"${dayOff(k)<=-30?' disabled':''}>‹</button><strong style="min-width:13ch;text-align:center">${dayOff(k)===0?'Vandaag':dayLabel(k)}</strong><button class="btn" data-dgd="1" aria-label="Volgende dag"${dayOff(k)>=0?' disabled':''}>›</button></div></div>
-  <div class="form"><label class="f">Je naam<input id="dname" value="${esc(DG.name)}" autocomplete="off" maxlength="30"></label><button class="btn" data-a="dname">Opslaan</button></div>
+  <div class="form"><label class="f">Je naam<input id="dname" value="${esc(DG.name)}" autocomplete="off" maxlength="30"></label><label class="f">Clubcode (mag leeg)<input id="dclub" value="${esc(DG.club)}" autocomplete="off" maxlength="30" placeholder="bijv. bc-de-troef"></label><button class="btn" data-a="dname">Opslaan</button></div>
+  ${DG.club?`<div class="seg" role="group" aria-label="Wie in de stand"><button data-dsc="alle" aria-pressed="${DG.scope!=='club'}">Iedereen</button><button data-dsc="club" aria-pressed="${DG.scope==='club'}">Alleen club ${esc(DG.club)}</button></div>`:''}
   ${srv}<p><strong>${done} van ${DGN} gespeeld</strong>${avg!=null?`, gemiddeld ${avg}%`:''}.</p>
-  <div class="dgg">${cards}</div>${leerHtml()}${rank}<details class="leer"${DG.open?' open':''} data-dgopen="1"><summary>Week, maand en jouw verloop</summary>${SUPA.url?`<h3>Stand van de week</h3>${rangeTable('week')}<h3>Stand van de maand</h3>${rangeTable('maand')}`:''}${histHtml()||'<p class="sm">Je verloop verschijnt zodra je op twee dagen gespeeld hebt.</p>'}</details>`;
+  <div class="dgg">${cards}</div>${leerHtml()}${statsHtml()}${rank}<details class="leer"${DG.open?' open':''} data-dgopen="1"><summary>Week, maand en jouw verloop</summary>${SUPA.url?`<h3>Stand van de week</h3>${rangeTable('week')}<h3>Stand van de maand</h3>${rangeTable('maand')}`:''}${histHtml()||'<p class="sm">Je verloop verschijnt zodra je op twee dagen gespeeld hebt.</p>'}</details>`;
  if(avg!=null){try{const H=JSON.parse(localStorage.getItem('bridge-dagavg'))||{};if(H[k]!==avg){H[k]=avg;localStorage.setItem('bridge-dagavg',JSON.stringify(H));}}catch(e){}}
 }
 async function renderDagInfo(){const g=games.dag;if(!g||!g.dag){$('lesinfo').innerHTML='';return;}const [k,i]=g.dag;
@@ -116,10 +118,10 @@ function leerHtml(){const L=leerLoad();if(!L.length)return'';const by={};for(con
 /* ---------- stand over een week of maand, en je eigen verloop ---------- */
 DG.rng='dag';DG.rows={};
 async function dagRange(r){if(!SUPA.url)return;const n=r==='week'?7:30,from=dayKey(-(n-1)),key=r+':'+from;if(DG.rows[key])return;DG.rows[key]='laden';
- try{const x=await fetch(`${SUPA.url}/rest/v1/results?day=gte.${from}&select=day,board,name,score&limit=20000`,{headers:{apikey:SUPA.key}});DG.rows[key]=x.ok?await x.json():[];}catch(e){DG.rows[key]=[];}
+ try{const x=await fetch(`${SUPA.url}/rest/v1/results?day=gte.${from}&select=day,board,name,score,club&limit=20000`,{headers:{apikey:SUPA.key}});DG.rows[key]=x.ok?await x.json():[];}catch(e){DG.rows[key]=[];}
  if(view==='toernooi')renderDag();}
 function rangeTable(r){const n=r==='week'?7:30,from=dayKey(-(n-1)),rows=DG.rows[r+':'+from];if(!rows||rows==='laden'){dagRange(r);return'<p class="sm">Laden…</p>';}
- const by={};for(const x of rows)(by[x.day+':'+x.board]=by[x.day+':'+x.board]||[]).push(x);const P={};
+ const by={};for(const x of rows.filter(x=>DG.scope!=='club'||!DG.club||(x.club||'').toLowerCase()===DG.club.toLowerCase()))(by[x.day+':'+x.board]=by[x.day+':'+x.board]||[]).push(x);const P={};
  for(const list of Object.values(by)){if(list.length<2)continue;const mp=mpOf(list);list.forEach((x,j)=>{(P[x.name]=P[x.name]||[]).push(mp[j]);});}
  const T=Object.entries(P).map(([nm,a])=>({nm,c:a.length,p:Math.round(a.reduce((s,v)=>s+v,0)/a.length)})).filter(x=>x.c>=(r==='week'?6:12)).sort((a,b)=>b.p-a.p);
  if(!T.length)return`<p class="sm">Nog te weinig spellen om een ${r}stand te maken. Je komt erin vanaf ${r==='week'?6:12} gespeelde spellen.</p>`;

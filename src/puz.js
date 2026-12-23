@@ -49,7 +49,7 @@ function renderPuz(){
   <div class="panel"><h3 style="margin-top:0">2. Bieden</h3><p>${rs(B.q)}</p><div class="hand qh">${handRow(B.h)}</div>${btns('b',B.opts,B.ans,A.b)}${fb(A.b,ok.b,(A.b!=null&&!ok.b?'Het is '+B.ans+'. ':'')+B.why)}</div>
   <div class="panel"><h3 style="margin-top:0">3. ${rs(P.title)}</h3><p>${rs(P.q)}</p>${diag}${btns('s',P.opts,String(P.k),A.s)}${fb(A.s,ok.s,(A.s!=null&&!ok.s?'Het goede antwoord is: '+P.opts[P.k]+'. ':'')+P.why)}${ddTxt}
    ${A.s!=null?`<div class="row"><button class="btn pri" data-a="pzplay">Speel het spel uit</button></div>`:''}</div>
-  </div>`;
+  </div>${installHtml()}`;
 }
 function renderPuzDeal(){const g=games.puz;if(!g||!g.pz){$('lesinfo').innerHTML='';return;}const P=pzOf(g.pz);
  $('lesinfo').innerHTML=`<h2>${rs(P.title)}</h2><p>${rs(P.q)}</p><details class="plan"><summary>Uitleg</summary><p>${rs(P.why)}</p></details>`;}

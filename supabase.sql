@@ -37,3 +37,6 @@ create policy "tafels lezen" on public.tafels for select using (true);
 create policy "tafels maken" on public.tafels for insert with check (true);
 create policy "tafels bijwerken" on public.tafels for update using (true) with check (true);
 grant select, insert, update on table public.tafels to anon;
+
+-- Bridge-avond, stap 3: clubcode bij de uitslagen
+alter table public.results add column if not exists club text check (char_length(club) <= 30);
