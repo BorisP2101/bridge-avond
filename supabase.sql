@@ -19,3 +19,21 @@ create policy "toevoegen" on public.results for insert with check (day between c
 -- Rechten voor de publieke sleutel: alleen lezen en toevoegen
 grant usage on schema public to anon;
 grant select, insert on table public.results to anon;
+
+-- Bridge-avond, stap 2: spellen terugkijken en live samen bieden
+
+-- 1. Het kaartspel bij elke uitslag, voor 'Bekijk' in het dagtoernooi
+alter table public.results add column if not exists play text check (char_length(play) <= 200);
+
+-- 2. Tafels voor live samen bieden en spelen
+create table if not exists public.tafels (
+  code text primary key check (char_length(code) between 1 and 40),
+  state jsonb not null check (pg_column_size(state) < 8000),
+  v int not null default 1,
+  updated_at timestamptz not null default now()
+);
+alter table public.tafels enable row level security;
+create policy "tafels lezen" on public.tafels for select using (true);
+create policy "tafels maken" on public.tafels for insert with check (true);
+create policy "tafels bijwerken" on public.tafels for update using (true) with check (true);
+grant select, insert, update on table public.tafels to anon;

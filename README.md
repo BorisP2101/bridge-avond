@@ -13,7 +13,9 @@ De bronbestanden staan in `src/`:
 - `ws.js`, `ws2.js`: de workshops (uitleg, oefenvragen en spellen)
 - `puz.js`, `puzdata.js`: de dagpuzzel (de speelproblemen zijn gegenereerd en nagerekend met DDS)
 - `samen.js`: samen bieden met je partner via links
-- `dag.js`: het dagtoernooi met twaalf spellen per dag; bovenin staat de Supabase-instelling
+- `dag.js`: het dagtoernooi met twaalf spellen per dag, claimen, week- en maandstand, terugkijken en Mijn leerpunten; bovenin staat de Supabase-instelling
+- `live.js`: live samen bieden en spelen via de Supabase-tabel `tafels`
+- `bid2.js`: het uitgebreide biedsysteem (Stayman, transfers, Jacoby 2SA, splinter, Blackwood 1430, Michaels, Unusual 2SA)
 - `sys.html`: het overzicht van biedsystemen; kopieer wijzigingen ook naar `body.html`
 - `worker.js`: de rekenmodule (DDS als WebAssembly, geladen via jsDelivr)
 - `head.html`, `extra.css`, `body.html`: opmaak en pagina
