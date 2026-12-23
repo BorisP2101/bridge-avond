@@ -429,12 +429,13 @@ function H_rebid(A,p,op,pb){const s=op[1],l=+op[0];
  return{pick:h=>pick(h)||captain(A,p,h),mean};
 }
 function captain(A,p,h){
- const {I,last,Ms}=infer(A),pi=I[pard(p)],me=I[p],st=ast(A),pts=hcp(h),pl=last[pard(p)]||{};
+ const {I,last,Ms}=infer(A),pi=I[pard(p)],me=I[p],st=ast(A),pts0=hcp(h),pl=last[pard(p)]||{};
  const ours=st.last&&side(st.lp)===side(p);
  const opS=[...new Set(A.filter(x=>side(x.p)!==side(p)&&!isCall(x.b)).map(x=>x.b[1]))].filter(s=>s!=='N');
  const fit=s=>Ln(h,s)+(pi.len[s]||0);
  const maj=['S','H'].filter(s=>fit(s)>=8).sort((a,b)=>fit(b)-fit(a))[0];
  const mnr=['D','C'].filter(s=>fit(s)>=8).sort((a,b)=>fit(b)-fit(a))[0];
+ const pts=pts0+(sysX(p)?distPts(h,maj||mnr,pi):0);
  const stopped=opS.every(s=>stop(h,s));
  const lo=pts+pi.lo,hi=pts+Math.min(pi.hi,40-pts);
  const lastRho=A[A.length-1];
@@ -599,7 +600,7 @@ function aucTable(A,dealer,open){const col=p=>(p+1)%4,rows=[];let row=['','','',
 function sysSel(){return `<div class="syssel"><span class="sm">Jouw systeemkaart (ook die van je partner):</span><div class="seg" role="group" aria-label="Jouw systeemkaart">${['nbb','2o1','basis'].map(k=>`<button data-sys="${k}" aria-pressed="${mySys()===k}">${SYSN[k]}</button>`).join('')}</div>
  <details class="leer"><summary>Systeemkaarten bekijken</summary>${sysCard(mySys())}${mySys()!=='nbb'?`<h4>De tegenstanders: ${SYSN.nbb}</h4>${sysCard('nbb')}`:'<p class="sm">De tegenstanders spelen dezelfde kaart.</p>'}</details></div>`;}
 function sysCard(k){const B=k==='basis',G=k==='2o1';
- const L=[['Openingen',['1♣: 12–19, drie of meer klaveren','1♦: 12–19, vier of meer ruiten','1♥/1♠: 12–19, vijf of meer','1SA: 15–17, evenwichtig',B?'2♣*: sterk, 22+ punten, partner mag niet passen':'2♣*: sterk, 20+ punten of 23+ evenwichtig','2♦/2♥/2♠: zwak, 6–10 punten met een goede zeskaart',B?'2SA: 20–21, evenwichtig':'2SA: 20–22, evenwichtig','3-niveau: zwak, zevenkaart']],
+ const L=[['Punten tellen',B?['Alleen honneurpunten: A=4, H=3, V=2, B=1']:['Honneurpunten: A=4, H=3, V=2, B=1','Regel van 20: met 10–11 punten open je als punten plus de lengte van je twee langste kleuren 20 of meer is','Met een fit telt de korte hand korte kleuren: doubleton 1, singleton 3, renonce 5 (met drie troeven 1, 2, 3)','Met een fit telt de lange hand 1 punt per troef boven de vijf','Na 1SA geen Stayman met 4-3-3-3: dan speel je Sans Atout']],['Openingen',[B?'1♣: 12–19, drie of meer klaveren':'1♣: 12–19 (10–11 met de regel van 20), drie of meer klaveren','1♦: 12–19, vier of meer ruiten','1♥/1♠: 12–19, vijf of meer','1SA: 15–17, evenwichtig',B?'2♣*: sterk, 22+ punten, partner mag niet passen':'2♣*: sterk, 20+ punten of 23+ evenwichtig','2♦/2♥/2♠: zwak, 6–10 punten met een goede zeskaart',B?'2SA: 20–21, evenwichtig':'2SA: 20–22, evenwichtig','3-niveau: zwak, zevenkaart']],
   ['Antwoorden op 1♥/1♠',['2 in de kleur: 6–9 met drie kaarten steun','3 in de kleur: 10–12 met steun, uitnodigend','4 in de kleur: 13+ met steun',G?'1SA: 6–11, geen steun':'1SA: 6–9, geen steun, niet forcing',G?'Nieuwe kleur op 2-niveau: 12+, manchforcing (2 over 1)':'Nieuwe kleur op 2-niveau: 10+, één ronde forcing',...(B?[]:['2SA*: Jacoby, vier kaarten steun, 13+, manchforcing','Splinter*: sprong in een korte kleur, steun en 13–15'])]],
   ['Op 1SA',B?['2♣, 2♦, 2♥, 2♠: natuurlijk, om te spelen','2SA: 8–9 uitnodigend, 3SA: 10–15']:['2♣*: Stayman, vraagt naar een vierkaart hoog','2♦*/2♥*: Jacoby-transfer naar harten/schoppen','2SA: 8–9 uitnodigend, 3SA: 10–15']],
   ['Op 2♣',[B?'2♦: wachtbod':'2♦*: wachtbod','2♥/2♠/3♣/3♦: 8+ punten met een vijfkaart','2SA: 8+ evenwichtig']],

@@ -30,8 +30,8 @@ function isSplinter(op,b){if(isCall(b))return false;const M=op[1],l=+b[0],s=b[1]
 function ext(A,p){
  const SY=sysOf(p);if(SY==='basis')return null;
  const c=ctx(A,p),our=ourBids(A,p),bs=our.map(x=>x.b),quiet=quietFor(A,p),me=x=>x.p===p;
- if(c.k==='open')return{pick:h=>{const pts=hcp(h),bal=isBal(h);if(bal&&pts>=20&&pts<=22)return['2N',`Evenwichtig met ${pts} punten: 2SA (20–22).`];if(pts>=23&&bal||pts>=20&&!bal)return['2C',`${pts} punten${bal?', evenwichtig':''}: de sterke opening 2♣.`];return null;},
-  mean:b=>b==='2N'?Mm(20,22,{},{bal:1}):b==='2C'?Mm(20,37,{},{al:'Sterk: 20+ punten, of 23+ evenwichtig. Partner mag niet passen',art:1,f:1}):null};
+ if(c.k==='open')return{pick:h=>{const pts=hcp(h),bal=isBal(h);const r20=rule20(h);if(r20)return r20;if(bal&&pts>=20&&pts<=22)return['2N',`Evenwichtig met ${pts} punten: 2SA (20–22).`];if(pts>=23&&bal||pts>=20&&!bal)return['2C',`${pts} punten${bal?', evenwichtig':''}: de sterke opening 2♣.`];return null;},
+  mean:b=>!isCall(b)&&b[0]==='1'&&b[1]!=='N'?Mm(10,21,{[b[1]]:majr(b[1])?5:b[1]==='D'?4:3}):b==='2N'?Mm(20,22,{},{bal:1}):b==='2C'?Mm(20,37,{},{al:'Sterk: 20+ punten, of 23+ evenwichtig. Partner mag niet passen',art:1,f:1}):null};
  if(c.k==='resp'&&c.op==='2C'&&quiet)return{pick:()=>null,mean:b=>b==='2D'?Mm(0,37,{},{al:'Wachtbod: zegt niets over ruiten',art:1}):null};
  /* --- Blackwood: antwoorden en vervolg --- */
  const i4=bs.lastIndexOf('4N');
@@ -82,7 +82,9 @@ function ext(A,p){
     mean:b=>b==='4S'||b==='4H'?Mm(0,37):b==='3S'?Mm(15,15,{S:4}):null};}
  /* --- splinter en Jacoby 2SA op 1♥/1♠, en 2 over 1 --- */
  if(c.k==='resp'&&quiet&&(c.op==='1H'||c.op==='1S')){const M=c.op[1];
-  return{pick:h=>{const pts=hcp(h);const tw=SY==='2o1'?twoOver1(h,M,pts):null;if(tw)return tw;if(Ln(h,M)>=4&&pts>=13){const sh=DIA.filter(s=>s!==M&&Ln(h,s)<=1)[0];
+  return{pick:h=>{const pts=hcp(h);const tw=SY==='2o1'?twoOver1(h,M,pts):null;if(tw)return tw;
+    if(Ln(h,M)>=3&&pts>=5&&pts<=12&&!(Ln(h,M)>=4&&pts>=13)){const sp=pts+distPts(h,M,{len:{[M]:5}});const lv=sp>=13?4:sp>=10?3:sp>=6?2:0;
+     if(lv&&sp>pts&&lv!==(pts<=9?2:pts<=12?3:4))return[lv+M,`${pts} punten plus ${sp-pts} voor korte kleuren met steun: ${sp} steunpunten. Daarom ${lv}${SYM[M]}.`];}if(Ln(h,M)>=4&&pts>=13){const sh=DIA.filter(s=>s!==M&&Ln(h,s)<=1)[0];
      if(sh&&pts<=15){const b=(M==='H'&&sh==='S'?3:4)+sh;return[b,`Splinter: vier ${SN[M]}, manchekracht en hooguit één ${SN[sh]}.`];}
      if(!sh)return['2N',`Jacoby 2SA: vier ${SN[M]} en 13+ punten, manchforcing.`];}return null;},
    mean:b=>{if(SY==='2o1'&&b==='1N')return Mm(6,11);if(SY==='2o1'&&!isCall(b)&&b[0]==='2'&&b[1]!==M&&b[1]!=='N'&&!(M==='H'&&b[1]==='S'))return Mm(12,37,{[b[1]]:b[1]==='H'?5:4},{al:'2 over 1: manchforcing',f:1,gf:1});
@@ -154,3 +156,10 @@ function belowGame(b){const l=+b[0],s=b[1];return s==='N'?l<3:majr(s)?l<4:l<5;}
 function gfFix(A,p,h){const st=ast(A);if(!st.last||side(st.lp)!==side(p)||!belowGame(st.last))return null;const leg=legalB(A,p),t=agreed(A,p);
  const tries=t&&majr(t)?['4'+t]:t?['3N','5'+t]:['3N','4'+st.last[1],'5'+st.last[1]];const b=tries.find(x=>leg.includes(x));if(!b)return null;
  return[b,`2 over 1 is manchforcing: we passen niet onder de manche. ${t&&majr(t)?`We hebben een fit in ${SN[t]}: ${bname(b)}.`:'Zonder fit in een hoge kleur: '+bname(b)+'.'}`];}
+/* regel van 20: punten plus de lengte van de twee langste kleuren */
+function rule20(h){const pts=hcp(h);if(pts<10||pts>11)return null;const L=DIA.map(s=>Ln(h,s)).sort((a,b)=>b-a),som=pts+L[0]+L[1];if(som<20)return null;
+ const M=['S','H'].filter(s=>Ln(h,s)>=5).sort((a,b)=>Ln(h,b)-Ln(h,a)||RK[b]-RK[a])[0];const s=M||(Ln(h,'D')>=4&&Ln(h,'D')>=Ln(h,'C')?'D':'C');
+ return['1'+s,`Regel van 20: ${pts} punten plus ${L[0]} en ${L[1]} kaarten in je twee langste kleuren is ${som}. Dat is genoeg om te openen: 1${SYM[s]}.`];}
+/* verdelingspunten bij een fit: de lange hand telt lengte, de korte hand korte kleuren */
+function distPts(h,t,pi){if(!t||t==='N')return 0;const mine=Ln(h,t),his=(pi&&pi.len[t])||0;
+ if(mine>his)return Math.max(0,mine-5);if(mine<3)return 0;let s=0;for(const x of DIA){if(x===t)continue;const L=Ln(h,x);s+=L===0?(mine>=4?5:3):L===1?(mine>=4?3:2):L===2?1:0;}return s;}
