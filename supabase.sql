@@ -16,3 +16,6 @@ alter table public.results enable row level security;
 -- iedereen mag lezen en een uitslag toevoegen; wijzigen of verwijderen kan niet
 create policy "lezen" on public.results for select using (true);
 create policy "toevoegen" on public.results for insert with check (day between current_date - 31 and current_date + 1);
+-- Rechten voor de publieke sleutel: alleen lezen en toevoegen
+grant usage on schema public to anon;
+grant select, insert on table public.results to anon;

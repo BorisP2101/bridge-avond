@@ -1,6 +1,6 @@
 /* ---------- dagtoernooi: 12 spellen per dag, met bieden, tegen drie computers ---------- */
 /* Supabase: vul hier de projectlink en de publieke (anon) sleutel in. Leeg = alleen lokaal. */
-const SUPA={url:'',key:''};
+const SUPA={url:'https://oblvouckpcjfxknmkdkg.supabase.co',key:'sb_publishable_yyKoEbHRUzVF0JzdBU9HkQ_kZH2LbjX'};
 const DGN=12;
 let DG={day:dayKey(0),name:(()=>{try{return localStorage.getItem('bridge-naam')||'';}catch(e){return'';}})(),field:{},busy:false,err:'',dd:{}};
 const dayOff=k=>dayNum(k)-dayNum(dayKey(0));
@@ -12,11 +12,11 @@ const conStr=r=>r.con==='P'?'Gepast':rs(r.con[0]+den(r.con[1]==='N'?null:r.con[1
 function dagRecord(g){const [k,i]=g.dag,A=g.auc.A,c=contractOf(A);
  const r=c?{con:c.level+(c.trump||'N')+(c.dbl===2?'XX':c.dbl?'X':''),decl:'NESW'[c.decl],tricks:side(c.decl)===0?g.ns:g.ew,score:nsScore(g)}:{con:'P',decl:'',tricks:0,score:0};
  r.auc=A.map(x=>x.b).join('-');const L=dagLoad(k);if(L[i])return;L[i]=r;dagSave(k,L);
- const name=DG.name.trim();if(SUPA.url&&name)fetch(SUPA.url+'/rest/v1/results',{method:'POST',headers:{apikey:SUPA.key,Authorization:'Bearer '+SUPA.key,'Content-Type':'application/json',Prefer:'return=minimal'},
+ const name=DG.name.trim();if(SUPA.url&&name)fetch(SUPA.url+'/rest/v1/results',{method:'POST',headers:{apikey:SUPA.key,'Content-Type':'application/json',Prefer:'return=minimal'},
   body:JSON.stringify({day:k,board:i+1,name,con:r.con,decl:r.decl,tricks:r.tricks,score:r.score,auction:r.auc})}).then(()=>dagFetch(true)).catch(()=>{});
  renderDag();}
 async function dagFetch(force){const k=DG.day;if(!SUPA.url||DG.busy||(!force&&DG.field[k]))return;DG.busy=true;
- try{const r=await fetch(`${SUPA.url}/rest/v1/results?day=eq.${k}&select=board,name,con,decl,tricks,score&limit=5000`,{headers:{apikey:SUPA.key,Authorization:'Bearer '+SUPA.key}});
+ try{const r=await fetch(`${SUPA.url}/rest/v1/results?day=eq.${k}&select=board,name,con,decl,tricks,score&limit=5000`,{headers:{apikey:SUPA.key}});
   if(!r.ok)throw new Error('status '+r.status);DG.field[k]=await r.json();DG.err='';}catch(e){DG.err='De uitslagen van anderen konden niet geladen worden.';}
  DG.busy=false;if(view==='toernooi'){renderDag();renderDagInfo();}}
 /* met perfect spel: slagen per troefkleur en leider */
