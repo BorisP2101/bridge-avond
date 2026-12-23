@@ -461,7 +461,8 @@ function captain(A,p,h){
 }
 function H_capt(A,p){const pt=A.filter(x=>x.p===pard(p)&&!isCall(x.b)).map(x=>x.b[1]);
  return{pick:h=>captain(A,p,h),mean:b=>b==='4N'&&sysX()&&agreed(A,p)?Mm(0,37,{},{al:'Blackwood (RKCB 1430): vraagt naar sleutelkaarten',art:1}):isCall(b)||b[1]==='N'?null:pt.includes(b[1])?Mm(0,37,{[b[1]]:3}):Mm(0,37,{[b[1]]:4})};}
-function handler(A,p){const x=ext(A,p);if(x){const base=handler0(A,p);return{pick:h=>x.pick(h)||base.pick(h),mean:b=>x.mean(b)??base.mean(b)};}return handler0(A,p);}
+function handler(A,p){const x=ext(A,p),base=handler0(A,p),H=x?{pick:h=>x.pick(h)||base.pick(h),mean:b=>x.mean(b)??base.mean(b)}:base;
+ return{pick:h=>{const r=H.pick(h);if(r&&r[0]==='P'&&gfOn(A,p)){const f=gfFix(A,p,h);if(f)return f;}return r;},mean:H.mean};}
 function handler0(A,p){const c=ctx(A,p);
  switch(c.k){case'open':return H_open();case'resp':return H_resp(c.op);case'comp':return c.ov==='X'?H_resp(c.op):H_comp(A,c.op,c.ov);
   case'ovc':return H_ovc(A,c.op);case'advx':return H_advx(A,p,c.op);case'advo':return H_advo(A,c.ov,c.op);
@@ -661,7 +662,7 @@ function renderVrij(){
  $('vrijsets').innerHTML=`<div class="seg" role="group" aria-label="Soort spel"><button data-set="kind:mini" aria-pressed="${S.kind==='mini'}">Minibridge</button><button data-set="kind:bied" aria-pressed="${S.kind==='bied'}">Met bieden</button></div>
  ${S.kind==='bied'?`<div class="seg" role="group" aria-label="Biedsysteem"><button data-set="sys:basis" aria-pressed="${S.sys==='basis'}">Spiekbriefje</button><button data-set="sys:uit" aria-pressed="${S.sys!=='basis'}">Uitgebreid</button></div>`:''}
  ${S.kind==='mini'?`<div class="seg" role="group" aria-label="Jouw rol"><button data-set="role:decl" aria-pressed="${S.role==='decl'}">Ik ben leider</button><button data-set="role:def" aria-pressed="${S.role==='def'}">Ik verdedig</button></div>`:''}`;
- $('vrijuitleg').textContent=S.kind==='bied'?(S.sys==='basis'?'Je zit Zuid en biedt met het spiekbriefje. De computer biedt voor de andere drie.':'Je zit Zuid. De computer biedt voor de andere drie met het uitgebreide systeem: het spiekbriefje plus Stayman, transfers, Jacoby 2SA, splinter, Blackwood (1430), Michaels en Unusual 2SA.')+' Wie het contract wint, speelt. Hebben jullie het contract, dan speel jij beide handen.':S.role==='def'?'Minibridge met een geschud spel. Noord-Zuid heeft de meeste punten en Zuid speelt. Jij zit West, komt uit en verdedigt samen met de computer als partner.':'Minibridge met een geschud spel. Jullie kant heeft altijd de meeste punten: jij speelt Zuid en de dummy, de computer speelt Oost en West.';
+ $('vrijuitleg').textContent=S.kind==='bied'?(S.sys==='basis'?'Je zit Zuid en biedt met het spiekbriefje. De computer biedt voor de andere drie.':'Je zit Zuid. De computer biedt voor de andere drie met het uitgebreide systeem: het spiekbriefje plus 2 over 1 (manchforcing), Stayman, transfers, Jacoby 2SA, splinter, Blackwood (1430), Michaels en Unusual 2SA.')+' Wie het contract wint, speelt. Hebben jullie het contract, dan speel jij beide handen.':S.role==='def'?'Minibridge met een geschud spel. Noord-Zuid heeft de meeste punten en Zuid speelt. Jij zit West, komt uit en verdedigt samen met de computer als partner.':'Minibridge met een geschud spel. Jullie kant heeft altijd de meeste punten: jij speelt Zuid en de dummy, de computer speelt Oost en West.';
 }
 /* ---------- workshops: spel en weergave ---------- */
 const card1=t=>({s:t[0],r:RANKS.indexOf(t[1])+2});

@@ -73,12 +73,13 @@ function ext(A,p){
      if(X==='3'+M)return mx||f3&&pts>=16?['4'+M,'Ik neem de uitnodiging aan.']:['P','Minimum: pas.'];
      if(X==='3N')return f3?['4'+M,`Drie ${SN[M]}: de hoge kleur speelt beter.`]:['P','Pas.'];return['P','Pas.'];},
     mean:b=>b==='4S'||b==='4H'?Mm(0,37):b==='3S'?Mm(15,15,{S:4}):null};}
- /* --- splinter en Jacoby 2SA op 1♥/1♠ --- */
+ /* --- splinter en Jacoby 2SA op 1♥/1♠, en 2 over 1 --- */
  if(c.k==='resp'&&quiet&&(c.op==='1H'||c.op==='1S')){const M=c.op[1];
-  return{pick:h=>{const pts=hcp(h);if(Ln(h,M)>=4&&pts>=13){const sh=DIA.filter(s=>s!==M&&Ln(h,s)<=1)[0];
+  return{pick:h=>{const pts=hcp(h);const tw=twoOver1(h,M,pts);if(tw)return tw;if(Ln(h,M)>=4&&pts>=13){const sh=DIA.filter(s=>s!==M&&Ln(h,s)<=1)[0];
      if(sh&&pts<=15){const b=(M==='H'&&sh==='S'?3:4)+sh;return[b,`Splinter: vier ${SN[M]}, manchekracht en hooguit één ${SN[sh]}.`];}
      if(!sh)return['2N',`Jacoby 2SA: vier ${SN[M]} en 13+ punten, manchforcing.`];}return null;},
-   mean:b=>{if(b==='2N')return Mm(13,37,{[M]:4},{al:'Jacoby 2SA: vier kaarten steun, manchforcing',art:1,f:1});if(isSplinter(c.op,b))return Mm(13,15,{[M]:4},{al:`Splinter: steun, manchekracht, kort in ${SN[b[1]]}`,art:1,spl:b[1]});return null;}};}
+   mean:b=>{if(b==='1N')return Mm(6,11);if(!isCall(b)&&b[0]==='2'&&b[1]!==M&&b[1]!=='N'&&!(M==='H'&&b[1]==='S'))return Mm(12,37,{[b[1]]:b[1]==='H'?5:4},{al:'2 over 1: manchforcing',f:1,gf:1});
+    if(b==='2N')return Mm(13,37,{[M]:4},{al:'Jacoby 2SA: vier kaarten steun, manchforcing',art:1,f:1});if(isSplinter(c.op,b))return Mm(13,15,{[M]:4},{al:`Splinter: steun, manchekracht, kort in ${SN[b[1]]}`,art:1,spl:b[1]});return null;}};}
  if(c.k==='rebid'&&quiet&&(c.op==='1H'||c.op==='1S')&&(c.pb==='2N'||isSplinter(c.op,c.pb))){const M=c.op[1];
   if(c.pb==='2N')return{pick:h=>{const pts=hcp(h),sh=DIA.filter(s=>s!==M&&Ln(h,s)<=1)[0];if(sh)return['3'+sh,`Na Jacoby 2SA: ik heb hooguit één ${SN[sh]}.`];if(pts>=16)return['3'+M,'Na Jacoby 2SA: extra kracht zonder korte kleur.'];return['4'+M,'Na Jacoby 2SA: minimum zonder korte kleur.'];},
    mean:b=>b==='4'+M?Mm(12,15):b==='3'+M?Mm(16,21):(!isCall(b)&&b[0]==='3')?Mm(12,21,{},{al:`Kort in ${SN[b[1]]}`,art:1}):null};
@@ -87,12 +88,14 @@ function ext(A,p){
    mean:b=>b==='4N'?Mm(16,37,{},{al:'Blackwood (RKCB 1430): vraagt naar sleutelkaarten',art:1}):null};}
  /* --- Michaels en Unusual 2SA --- */
  if(c.k==='ovc'){const O=c.op[1],l=+c.op[0],active=l===1&&O!=='N'&&ast(A).last===c.op;
+  const OX={pick:h=>ovcX(A,p,h,active),mean:b=>ovcMean(A,p,b)};
   if(active){const lows=['C','D','H','S'].filter(s=>s!==O).slice(0,2);
    return{pick:h=>{const pts=hcp(h);if(pts<8||(pts>=12&&pts<=16&&false))return null;
      if(!majr(O)&&Ln(h,'S')>=5&&Ln(h,'H')>=5)return['2'+O,'Michaels: vijf schoppen en vijf harten.'];
      if(majr(O)&&Ln(h,otherM(O))>=5&&(Ln(h,'C')>=5||Ln(h,'D')>=5))return['2'+O,`Michaels: vijf ${SN[otherM(O)]} en een lage vijfkaart.`];
-     if(Ln(h,lows[0])>=5&&Ln(h,lows[1])>=5)return['2N',`Unusual 2SA: vijf ${SN[lows[0]]} en vijf ${SN[lows[1]]}.`];return null;},
-    mean:b=>b==='2'+O?Mm(8,37,majr(O)?{[otherM(O)]:5}:{S:5,H:5},{al:majr(O)?`Michaels: ${SN[otherM(O)]} en een lage kleur`:'Michaels: beide hoge kleuren',art:1}):b==='2N'?Mm(8,37,{[lows[0]]:5,[lows[1]]:5},{al:`Unusual 2SA: ${SN[lows[0]]} en ${SN[lows[1]]}`,art:1}):null};}}
+     if(Ln(h,lows[0])>=5&&Ln(h,lows[1])>=5)return['2N',`Unusual 2SA: vijf ${SN[lows[0]]} en vijf ${SN[lows[1]]}.`];return ovcX(A,p,h,true);},
+    mean:b=>b==='2'+O?Mm(8,37,majr(O)?{[otherM(O)]:5}:{S:5,H:5},{al:majr(O)?`Michaels: ${SN[otherM(O)]} en een lage kleur`:'Michaels: beide hoge kleuren',art:1}):b==='2N'?Mm(8,37,{[lows[0]]:5,[lows[1]]:5},{al:`Unusual 2SA: ${SN[lows[0]]} en ${SN[lows[1]]}`,art:1}):ovcMean(A,p,b)};}
+  return OX;}
  if(c.k==='advo'&&(c.ov==='2'+c.op[1]||c.ov==='2N')&&+c.op[0]===1&&c.op[1]!=='N'){const O=c.op[1],mich=c.ov!=='2N';
   const known=mich?(majr(O)?[otherM(O)]:['S','H']):['C','D','H','S'].filter(s=>s!==O).slice(0,2);
   return{pick:h=>{const pts=hcp(h);const best=known.slice().sort((a,b)=>Ln(h,b)-Ln(h,a)||RK[b]-RK[a])[0];
@@ -106,5 +109,41 @@ function ext(A,p){
   const fst=our[0],op=A.find(x=>!isCall(x.b));
   if(op&&side(op.p)!==side(p)&&fst.p===p&&fst.b==='2'+op.b[1]&&majr(op.b[1])&&bs[1]==='2N'&&bs.length===2)
    return{pick:h=>{const m=Ln(h,'C')>=Ln(h,'D')?'C':'D';const b=cheap(A,m)+m;return[b,`Mijn lage kleur is ${SN[m]}.`];},mean:b=>isCall(b)?null:Mm(0,37,{[b[1]]:5})};}
+ if(c.k==='advo'&&!isCall(c.ov)&&c.ov[1]!=='N'){const t=c.ov[1],lv=+c.ov[0];
+  const R={pick:h=>{const pts=hcp(h),sup=Ln(h,t);if(sup>=(majr(t)?3:4)&&pts>=5&&pts<=7&&cheap(A,t)<=3)return[cheap(A,t)+t,`Steun voor partners ${SN[t]} en ${pts} punten: één keer verhogen, zodat de tegenpartij het moeilijker heeft.`];
+    if(sup>=4&&pts<=9&&majr(t)&&cheap(A,t)<=4&&Ln(h,c.op[1])<=1&&cheap(A,t)+1<=4)return[(cheap(A,t)+1)+t,`Vier kaarten steun en weinig punten: een preëmptieve sprong.`];return null;},
+   mean:b=>null};return R;}
+ if(c.k==='capt'){const st=ast(A);if(st.last&&side(st.lp)!==side(p)&&!st.dbl&&+st.last[0]<=3){
+  return{pick:h=>{const {I}=infer(A),pi=I[pard(p)],cand=DIA.filter(s=>s!==st.last[1]).map(s=>({s,L:Ln(h,s)+(pi.len[s]||0)})).filter(x=>x.L>=8&&(pi.len[x.s]||0)>=3).sort((a,b)=>b.L-a.L||RK[b.s]-RK[a.s]);
+    if(!cand.length)return null;const {s:t,L}=cand[0],cl=cheap(A,t),tot=hcp(h)+pi.lo;if(cl>3||cl>L-6)return null;if(tot<17)return null;
+    if(A.some(x=>x.p===p&&!isCall(x.b)&&+x.b[0]>=cl&&x.b[1]===t))return null;
+    return[cl+t,`De tegenpartij biedt boven ons. We hebben samen ${L} ${SN[t]}: dan mogen we op ${cl}-niveau meebieden (zoveel slagen als troeven).`];},mean:b=>null};}}
  return null;
 }
+function twoOver1(h,M,pts){if(Ln(h,M)>=3&&pts>=10)return null;if(M==='H'&&Ln(h,'S')>=4)return null;
+ const lows=(M==='H'?['D','C']:['H','D','C']).filter(s=>Ln(h,s)>=(s==='H'?5:4)).sort((a,b)=>Ln(h,b)-Ln(h,a)||RK[a]-RK[b]);
+ if(pts>=12&&!(Ln(h,M)>=4)){const s=lows[0]||(Ln(h,'C')>=Ln(h,'D')?'C':'D');return['2'+s,`${pts} punten, geen steun: 2 over 1. ${bname('2'+s)} is manchforcing: we spelen minstens de manche.`];}
+ if(pts>=10&&pts<=11&&Ln(h,M)<3)return['1N','10–11 punten zonder steun: te weinig voor 2 over 1 (manchforcing), dus 1SA.'];
+ return null;}
+function ovcX(A,p,h,active){const pts=hcp(h),st=ast(A);if(!st.last||st.dbl||side(st.lp)===side(p))return null;const O=st.last[1],lvO=+st.last[0];
+ if(active&&isBal(h)&&pts>=15&&pts<=18&&stop(h,O))return null;
+ const opp=new Set(A.filter(x=>side(x.p)!==side(p)&&!isCall(x.b)).map(x=>x.b[1])),bal4=A.length>=2&&A[A.length-1].b==='P'&&A[A.length-2].b==='P',bonus=bal4?3:0;
+ const cand=DIA.filter(s=>!opp.has(s)&&Ln(h,s)>=5).sort((a,b)=>Ln(h,b)-Ln(h,a)||RK[b]-RK[a]);
+ for(const s of cand){const cl=cheap(A,s);if(cl>3)continue;const need=cl===1?8:cl===2?10:13,q=hon(h,s)+(Ln(h,s)>=6?1:0);
+  if(pts+bonus>=need&&pts<=17&&q>=(cl===1?1:2))return[cl+s,`${bal4?'In de laatste hand mag je wat lichter meebieden. ':''}Een vijfkaart ${SN[s]} en ${pts} punten: volgbod ${cl}${SYM[s]}.`];}
+ if(!bal4&&lvO===1&&O!=='N')for(const s of cand){const cl=cheap(A,s);if(Ln(h,s)>=6&&pts>=6&&pts<=10&&hon(h,s)>=2&&cl+1<=3)return[(cl+1)+s,`Zwak sprongvolgbod: zes ${SN[s]} en 6–10 punten. Dat maakt het de tegenpartij lastig.`];}
+ const others=DIA.filter(s=>!opp.has(s));
+ if(O!=='N'&&lvO<=3&&Ln(h,O)<=(bal4?3:2)&&others.every(s=>Ln(h,s)>=3)&&pts+bonus>=(lvO>=2?13:12)&&pts<=17)return['X',`Informatiedoublet: ${pts} punten en kort in ${SN[O]}${bal4?', in de laatste hand':''}. Partner kiest de kleur.`];
+ if(bal4&&lvO===1&&O!=='N'&&isBal(h)&&pts>=11&&pts<=14&&stop(h,O))return['1N','In de laatste hand: evenwichtig, 11–14 punten en een stopper. 1SA.'];
+ return null;}
+function ovcMean(A,p,b){const st=ast(A);if(!st.last)return null;const bal4=A.length>=2&&A[A.length-1].b==='P'&&A[A.length-2].b==='P';
+ if(b==='X')return Mm(bal4?9:12,37,{},{});if(b==='1N')return bal4?Mm(11,14,{},{bal:1}):Mm(15,18,{},{bal:1});if(isCall(b)||b[1]==='N')return null;
+ const cl=cheap(A,b[1]),lv=+b[0];if(lv>cl)return Mm(6,10,{[b[1]]:6},{al:'Zwak sprongvolgbod'});return Mm(bal4?5:lv===1?8:10,17,{[b[1]]:5});}
+/* 2 over 1: onder de manche niet passen */
+function gfOn(A,p){if(!sysX())return false;const our=ourBids(A,p);if(our.length<2)return false;const o=our[0].b,r=our[1].b;
+ if(!['1H','1S'].includes(o)||our[1].p!==pard(our[0].p)||isCall(r)||r[0]!=='2'||r[1]==='N'||r[1]===o[1]||(o==='1H'&&r[1]==='S'))return false;
+ return A.slice(our[0].i+1,our[1].i).every(x=>x.b==='P');}
+function belowGame(b){const l=+b[0],s=b[1];return s==='N'?l<3:majr(s)?l<4:l<5;}
+function gfFix(A,p,h){const st=ast(A);if(!st.last||side(st.lp)!==side(p)||!belowGame(st.last))return null;const leg=legalB(A,p),t=agreed(A,p);
+ const tries=t&&majr(t)?['4'+t]:t?['3N','5'+t]:['3N','4'+st.last[1],'5'+st.last[1]];const b=tries.find(x=>leg.includes(x));if(!b)return null;
+ return[b,`2 over 1 is manchforcing: we passen niet onder de manche. ${t&&majr(t)?`We hebben een fit in ${SN[t]}: ${bname(b)}.`:'Zonder fit in een hoge kleur: '+bname(b)+'.'}`];}
