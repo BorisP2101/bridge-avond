@@ -28,7 +28,7 @@ function reviewHtml(g){if(g.phase!=='play'&&!g.done)return'';const T=tricksOf(g)
  const tl=T.map((x,j)=>`<li><button class="tlb${g.peek===j?' on':''}" data-pk="${j}" aria-label="Toon slag ${j+1} op tafel">${j+1}</button><span>${x.t.map((y,k)=>`<span class="${y.p===x.w?'w':''}">${SEAT[y.p][0]} ${rs(cname(y.c))}${me(y.p)?'':`<button class="why${g.why===x.i+k?' on':''}" data-wy="${x.i+k}" aria-label="Waarom deze kaart?">?</button>`}</span>`).join(' ')}</span></li>`).join('');
  const wy=g.why!=null&&g.seq[g.why]?`<div class="tip"><strong>${SEAT[g.seq[g.why].p]} ${rs(cname(g.seq[g.why].c))}.</strong> ${rs(whyCard(g,g.why))}</div>`:'';
  return `<details class="rev" data-rev="1"${TH.rev?' open':''}><summary>Bieden en slagen terugkijken</summary>
-  ${g.auc?`<h4>Bieden</h4>${aucTableI(g.auc.A,g.auc.dealer,g.amSel)}${am||'<p class="sm">Tik op een bod voor de betekenis.</p>'}`:''}
+  ${g.auc?`<h4>Bieden</h4>${aucTable(g.auc.A,g.auc.dealer,false)}`:''}
   ${T.length?`<h4>Slagen</h4><ol class="tl">${tl}</ol><p class="sm">Tik op een nummer om die slag op tafel te zien, en op ? voor de reden achter een kaart van de computer.</p>${wy}`:''}</details>`;}
 /* waarom speelde de computer deze kaart? een uitleg achteraf, met de bekende vuistregels */
 function whyCard(g,i){const x=g.seq[i],c=x.c,p=x.p,t0=i-i%4,tr=g.seq.slice(t0,i),before=g.seq.slice(0,i);
@@ -84,7 +84,7 @@ function statsHtml(){const D=[];for(let j=0;j<localStorage.length;j++){const key
 /* ---------- conventies oefenen ---------- */
 let CQ={t:'sa',h:null,A:null,p:2,pick:null,ok:0,n:0};
 const CQT=[['sa','Partner opent 1SA'],['stay','Jij opent 1SA'],['jac','Steun voor 1♥/1♠'],['two','Tweekleurenspel'],['bw','Blackwood']];
-function cqMake(){const prev=BSYS;BSYS='uit';try{for(let k=0;k<30000;k++){const h=deck().slice(0,13),pts=hcp(h),L=s=>Ln(h,s),bal=DIA.every(s=>L(s)>=2)&&DIA.filter(s=>L(s)===2).length<=1;let A,p=2;
+function cqMake(){const prev=BSYS;BSYS=mySys()==='basis'?'nbb':mySys();try{for(let k=0;k<30000;k++){const h=deck().slice(0,13),pts=hcp(h),L=s=>Ln(h,s),bal=DIA.every(s=>L(s)>=2)&&DIA.filter(s=>L(s)===2).length<=1;let A,p=2;
   if(CQ.t==='sa'){if(pts>15||Math.random()<.35&&!(L('H')>=4||L('S')>=4))continue;A=[{p:0,b:'1N'},{p:1,b:'P'}];}
   else if(CQ.t==='stay'){if(!bal||pts<15||pts>17)continue;A=[{p:2,b:'1N'},{p:3,b:'P'},{p:0,b:'2C'},{p:1,b:'P'}];}
   else if(CQ.t==='jac'){const M=Math.random()<.5?'H':'S';if(L(M)<4||pts<13||pts>18)continue;A=[{p:0,b:'1'+M},{p:1,b:'P'}];}

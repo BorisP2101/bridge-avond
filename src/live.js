@@ -15,7 +15,7 @@ async function lvPush(){if(!SB.live||!LV.state)return;const old=LV.v;
   if(r&&r.length){LV.v=old+1;}else await lvPull();}catch(e){LV.err='Verbinding verbroken, opnieuw proberen…';}}
 async function lvPull(){try{const r=await lvReq('GET',`?code=eq.${encodeURIComponent(lvKey())}&select=state,v`);if(r&&r.length&&r[0].v!==LV.v){LV.state=r[0].state;LV.v=r[0].v;lvApply();}LV.err='';}catch(e){LV.err='Verbinding verbroken, opnieuw proberen…';}}
 function lvPoll(){clearTimeout(LV.timer);if(!SB.live)return;LV.timer=setTimeout(async()=>{if(SB.live&&(view==='samen'||view==='samenspel')&&!LV.busy){LV.busy=true;await lvPull();LV.busy=false;}lvPoll();},1300);}
-function lvApply(){const s=LV.state;if(!s)return;SB.n=s.n;SB.opp=s.opp;SB.sys=s.sys||'uit';SB.dag=s.dag||null;SB.A=s.A.slice();
+function lvApply(){const s=LV.state;if(!s)return;SB.n=s.n;SB.opp=s.opp;SB.sys=s.sys||'nbb';SB.dag=s.dag||null;SB.A=s.A.slice();
  if(lvHost()&&s.dag&&aucDone(sbAuc())&&!contractOf(sbAuc()))lvRecord(null);
  /* de gastheer biedt en speelt voor de tegenstanders */
  if(lvHost()&&!aucDone(sbAuc())&&side(sbTurn())===1){sbAdvance();s.A=SB.A.slice();lvPush();}

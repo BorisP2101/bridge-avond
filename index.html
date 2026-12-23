@@ -226,6 +226,11 @@ ol.tl li>span{display:flex;flex-wrap:wrap;gap:4px 12px}ol.tl .w{font-weight:700;
 .ctr strong.pkl{font:700 15px Inter,sans-serif}
 .play.fs .trk{--cw:clamp(56px,7.5vh,104px)}
 @media(min-width:1500px){.trk{--cw:clamp(64px,4.4vw,96px)}}
+ul.alrt{list-style:none;padding:0;margin:8px 0;font-size:14px}ul.alrt li{margin:2px 0}
+.ab sup,.alrt sup{color:var(--rd);font-weight:700}.ab.on sup{color:#fff}
+p.amsel{background:var(--pan);border:1px solid var(--line);border-radius:10px;padding:8px 12px;margin:8px 0}
+.syssel{margin-top:14px;border-top:1px solid var(--line);padding-top:10px}.syssel .seg{margin:6px 0}
+.scard{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:4px 18px}.scard h4{margin:10px 0 2px}.scard ul{margin:0;padding-left:18px;font-size:14px}
 </style>
 </head>
 <body>
@@ -1016,7 +1021,7 @@ function captain(A,p,h){
  else if(lo>=33)target='slam';else if(lo>=25)target='game';else if(pts+Math.min(pi.hi,pi.lo+4)>=25&&!invDone&&!pPass)target='inv';else target='part';
  if(target==='game'&&strain===mnr&&lo<29){if(stopped)strain='N';else target='part';}
  let want=null;
- if(target==='slam')want=(strain!=='N'&&sysX()&&agreed(A,p)===strain&&!A.some(x=>side(x.p)===side(p)&&x.b==='4N')&&(!st.last||brank('4N')>brank(st.last)))?'4N':'6'+strain;
+ if(target==='slam')want=(strain!=='N'&&sysX(p)&&agreed(A,p)===strain&&!A.some(x=>side(x.p)===side(p)&&x.b==='4N')&&(!st.last||brank('4N')>brank(st.last)))?'4N':'6'+strain;
  else if(target==='game')want=({N:3,S:4,H:4,D:5,C:5})[strain]+strain;
  else if(target==='inv'){if(strain==='N')want='2N';else if(majr(strain))want='3'+strain;}
  const why=`Samen ongeveer ${lo}–${Math.min(hi,40)} punten${maj?` en een fit in ${SN[maj]}`:''}`;
@@ -1030,7 +1035,7 @@ function captain(A,p,h){
  return[want,why+`: ${bname(want)}.`];
 }
 function H_capt(A,p){const pt=A.filter(x=>x.p===pard(p)&&!isCall(x.b)).map(x=>x.b[1]);
- return{pick:h=>captain(A,p,h),mean:b=>b==='4N'&&sysX()&&agreed(A,p)?Mm(0,37,{},{al:'Blackwood (RKCB 1430): vraagt naar sleutelkaarten',art:1}):isCall(b)||b[1]==='N'?null:pt.includes(b[1])?Mm(0,37,{[b[1]]:3}):Mm(0,37,{[b[1]]:4})};}
+ return{pick:h=>captain(A,p,h),mean:b=>b==='4N'&&sysX(p)&&agreed(A,p)?Mm(0,37,{},{al:'Blackwood (RKCB 1430): vraagt naar sleutelkaarten',art:1}):isCall(b)||b[1]==='N'?null:pt.includes(b[1])?Mm(0,37,{[b[1]]:3}):Mm(0,37,{[b[1]]:4})};}
 function handler(A,p){const x=ext(A,p),base=handler0(A,p),H=x?{pick:h=>x.pick(h)||base.pick(h),mean:b=>x.mean(b)??base.mean(b)}:base;
  return{pick:h=>{const r=H.pick(h);if(r&&r[0]==='P'&&gfOn(A,p)){const f=gfFix(A,p,h);if(f)return f;}return r;},mean:H.mean};}
 function handler0(A,p){const c=ctx(A,p);
@@ -1175,8 +1180,12 @@ function renderQ(){
 
 /* ---------- uitgebreid biedsysteem: Stayman, transfers, RKCB, splinter, Jacoby 2SA, Michaels, Unusual 2SA ---------- */
 let BSYS=null;/* tijdelijk vastgezet systeem, bijvoorbeeld in het dagtoernooi */
-const sysX=()=>(BSYS||sysPick())!=='basis';
-function sysPick(){try{if(typeof view!=='undefined'&&view==='samen')return SB.sys||'uit';const g=cur();if(g&&(g.kind==='dag'||g.kind==='live'))return'uit';return S.sys||'uit';}catch(e){return'uit';}}
+/* systeemkaarten: jij en je partner spelen jouw kaart, Oost-West altijd NBB Standaard Hoog */
+const SYSN={nbb:'NBB Standaard Hoog','2o1':'2 over 1 manchforcing',basis:'Spiekbriefje'};
+const normSys=v=>v==='uit'?'2o1':SYSN[v]?v:'nbb';
+function mySys(){try{if(typeof view!=='undefined'&&view==='samen')return normSys(SB.sys);return normSys(S.sys);}catch(e){return'nbb';}}
+function sysOf(p){if(BSYS)return BSYS;return p==null||side(p)===0?mySys():'nbb';}
+const sysX=p=>sysOf(p)!=='basis';
 const is4333=h=>DIA.map(s=>Ln(h,s)).sort((a,b)=>b-a).join('')==='4333';
 const otherM=s=>s==='H'?'S':'H';
 const kcOf=(h,t)=>h.filter(c=>c.r===14).length+(h.some(c=>c.s===t&&c.r===13)?1:0);
@@ -1199,8 +1208,11 @@ function agreed(A,p){const {nat}=natSuits(A,p),a=nat[p]||[],b=nat[pard(p)]||[];l
 function isSplinter(op,b){if(isCall(b))return false;const M=op[1],l=+b[0],s=b[1];if(s===M||s==='N')return false;
  if(M==='H')return(s==='S'&&l===3)||((s==='C'||s==='D')&&l===4);return((s==='C'||s==='D'||s==='H')&&l===4);}
 function ext(A,p){
- if(!sysX())return null;
+ const SY=sysOf(p);if(SY==='basis')return null;
  const c=ctx(A,p),our=ourBids(A,p),bs=our.map(x=>x.b),quiet=quietFor(A,p),me=x=>x.p===p;
+ if(c.k==='open')return{pick:h=>{const pts=hcp(h),bal=isBal(h);if(bal&&pts>=20&&pts<=22)return['2N',`Evenwichtig met ${pts} punten: 2SA (20–22).`];if(pts>=23&&bal||pts>=20&&!bal)return['2C',`${pts} punten${bal?', evenwichtig':''}: de sterke opening 2♣.`];return null;},
+  mean:b=>b==='2N'?Mm(20,22,{},{bal:1}):b==='2C'?Mm(20,37,{},{al:'Sterk: 20+ punten, of 23+ evenwichtig. Partner mag niet passen',art:1,f:1}):null};
+ if(c.k==='resp'&&c.op==='2C'&&quiet)return{pick:()=>null,mean:b=>b==='2D'?Mm(0,37,{},{al:'Wachtbod: zegt niets over ruiten',art:1}):null};
  /* --- Blackwood: antwoorden en vervolg --- */
  const i4=bs.lastIndexOf('4N');
  if(i4>=0&&quiet){const asker=our[i4].p,t=agreed(A.slice(0,our[i4].i),p);
@@ -1250,10 +1262,10 @@ function ext(A,p){
     mean:b=>b==='4S'||b==='4H'?Mm(0,37):b==='3S'?Mm(15,15,{S:4}):null};}
  /* --- splinter en Jacoby 2SA op 1♥/1♠, en 2 over 1 --- */
  if(c.k==='resp'&&quiet&&(c.op==='1H'||c.op==='1S')){const M=c.op[1];
-  return{pick:h=>{const pts=hcp(h);const tw=twoOver1(h,M,pts);if(tw)return tw;if(Ln(h,M)>=4&&pts>=13){const sh=DIA.filter(s=>s!==M&&Ln(h,s)<=1)[0];
+  return{pick:h=>{const pts=hcp(h);const tw=SY==='2o1'?twoOver1(h,M,pts):null;if(tw)return tw;if(Ln(h,M)>=4&&pts>=13){const sh=DIA.filter(s=>s!==M&&Ln(h,s)<=1)[0];
      if(sh&&pts<=15){const b=(M==='H'&&sh==='S'?3:4)+sh;return[b,`Splinter: vier ${SN[M]}, manchekracht en hooguit één ${SN[sh]}.`];}
      if(!sh)return['2N',`Jacoby 2SA: vier ${SN[M]} en 13+ punten, manchforcing.`];}return null;},
-   mean:b=>{if(b==='1N')return Mm(6,11);if(!isCall(b)&&b[0]==='2'&&b[1]!==M&&b[1]!=='N'&&!(M==='H'&&b[1]==='S'))return Mm(12,37,{[b[1]]:b[1]==='H'?5:4},{al:'2 over 1: manchforcing',f:1,gf:1});
+   mean:b=>{if(SY==='2o1'&&b==='1N')return Mm(6,11);if(SY==='2o1'&&!isCall(b)&&b[0]==='2'&&b[1]!==M&&b[1]!=='N'&&!(M==='H'&&b[1]==='S'))return Mm(12,37,{[b[1]]:b[1]==='H'?5:4},{al:'2 over 1: manchforcing',f:1,gf:1});
     if(b==='2N')return Mm(13,37,{[M]:4},{al:'Jacoby 2SA: vier kaarten steun, manchforcing',art:1,f:1});if(isSplinter(c.op,b))return Mm(13,15,{[M]:4},{al:`Splinter: steun, manchekracht, kort in ${SN[b[1]]}`,art:1,spl:b[1]});return null;}};}
  if(c.k==='rebid'&&quiet&&(c.op==='1H'||c.op==='1S')&&(c.pb==='2N'||isSplinter(c.op,c.pb))){const M=c.op[1];
   if(c.pb==='2N')return{pick:h=>{const pts=hcp(h),sh=DIA.filter(s=>s!==M&&Ln(h,s)<=1)[0];if(sh)return['3'+sh,`Na Jacoby 2SA: ik heb hooguit één ${SN[sh]}.`];if(pts>=16)return['3'+M,'Na Jacoby 2SA: extra kracht zonder korte kleur.'];return['4'+M,'Na Jacoby 2SA: minimum zonder korte kleur.'];},
@@ -1315,7 +1327,7 @@ function ovcMean(A,p,b){const st=ast(A);if(!st.last)return null;const bal4=A.len
  if(b==='X')return Mm(bal4?9:12,37,{},{});if(b==='1N')return bal4?Mm(11,14,{},{bal:1}):Mm(15,18,{},{bal:1});if(isCall(b)||b[1]==='N')return null;
  const cl=cheap(A,b[1]),lv=+b[0];if(lv>cl)return Mm(6,10,{[b[1]]:6},{al:'Zwak sprongvolgbod'});return Mm(bal4?5:lv===1?8:10,17,{[b[1]]:5});}
 /* 2 over 1: onder de manche niet passen */
-function gfOn(A,p){if(!sysX())return false;const our=ourBids(A,p);if(our.length<2)return false;const o=our[0].b,r=our[1].b;
+function gfOn(A,p){if(sysOf(p)!=='2o1')return false;const our=ourBids(A,p);if(our.length<2)return false;const o=our[0].b,r=our[1].b;
  if(!['1H','1S'].includes(o)||our[1].p!==pard(our[0].p)||isCall(r)||r[0]!=='2'||r[1]==='N'||r[1]===o[1]||(o==='1H'&&r[1]==='S'))return false;
  return A.slice(our[0].i+1,our[1].i).every(x=>x.b==='P');}
 function belowGame(b){const l=+b[0],s=b[1];return s==='N'?l<3:majr(s)?l<4:l<5;}
@@ -1353,7 +1365,7 @@ function reviewHtml(g){if(g.phase!=='play'&&!g.done)return'';const T=tricksOf(g)
  const tl=T.map((x,j)=>`<li><button class="tlb${g.peek===j?' on':''}" data-pk="${j}" aria-label="Toon slag ${j+1} op tafel">${j+1}</button><span>${x.t.map((y,k)=>`<span class="${y.p===x.w?'w':''}">${SEAT[y.p][0]} ${rs(cname(y.c))}${me(y.p)?'':`<button class="why${g.why===x.i+k?' on':''}" data-wy="${x.i+k}" aria-label="Waarom deze kaart?">?</button>`}</span>`).join(' ')}</span></li>`).join('');
  const wy=g.why!=null&&g.seq[g.why]?`<div class="tip"><strong>${SEAT[g.seq[g.why].p]} ${rs(cname(g.seq[g.why].c))}.</strong> ${rs(whyCard(g,g.why))}</div>`:'';
  return `<details class="rev" data-rev="1"${TH.rev?' open':''}><summary>Bieden en slagen terugkijken</summary>
-  ${g.auc?`<h4>Bieden</h4>${aucTableI(g.auc.A,g.auc.dealer,g.amSel)}${am||'<p class="sm">Tik op een bod voor de betekenis.</p>'}`:''}
+  ${g.auc?`<h4>Bieden</h4>${aucTable(g.auc.A,g.auc.dealer,false)}`:''}
   ${T.length?`<h4>Slagen</h4><ol class="tl">${tl}</ol><p class="sm">Tik op een nummer om die slag op tafel te zien, en op ? voor de reden achter een kaart van de computer.</p>${wy}`:''}</details>`;}
 /* waarom speelde de computer deze kaart? een uitleg achteraf, met de bekende vuistregels */
 function whyCard(g,i){const x=g.seq[i],c=x.c,p=x.p,t0=i-i%4,tr=g.seq.slice(t0,i),before=g.seq.slice(0,i);
@@ -1409,7 +1421,7 @@ function statsHtml(){const D=[];for(let j=0;j<localStorage.length;j++){const key
 /* ---------- conventies oefenen ---------- */
 let CQ={t:'sa',h:null,A:null,p:2,pick:null,ok:0,n:0};
 const CQT=[['sa','Partner opent 1SA'],['stay','Jij opent 1SA'],['jac','Steun voor 1♥/1♠'],['two','Tweekleurenspel'],['bw','Blackwood']];
-function cqMake(){const prev=BSYS;BSYS='uit';try{for(let k=0;k<30000;k++){const h=deck().slice(0,13),pts=hcp(h),L=s=>Ln(h,s),bal=DIA.every(s=>L(s)>=2)&&DIA.filter(s=>L(s)===2).length<=1;let A,p=2;
+function cqMake(){const prev=BSYS;BSYS=mySys()==='basis'?'nbb':mySys();try{for(let k=0;k<30000;k++){const h=deck().slice(0,13),pts=hcp(h),L=s=>Ln(h,s),bal=DIA.every(s=>L(s)>=2)&&DIA.filter(s=>L(s)===2).length<=1;let A,p=2;
   if(CQ.t==='sa'){if(pts>15||Math.random()<.35&&!(L('H')>=4||L('S')>=4))continue;A=[{p:0,b:'1N'},{p:1,b:'P'}];}
   else if(CQ.t==='stay'){if(!bal||pts<15||pts>17)continue;A=[{p:2,b:'1N'},{p:3,b:'P'},{p:0,b:'2C'},{p:1,b:'P'}];}
   else if(CQ.t==='jac'){const M=Math.random()<.5?'H':'S';if(L(M)<4||pts<13||pts>18)continue;A=[{p:0,b:'1'+M},{p:1,b:'P'}];}
@@ -1913,7 +1925,7 @@ function renderPuzDeal(){const g=games.puz;if(!g||!g.pz){$('lesinfo').innerHTML=
  $('lesinfo').innerHTML=`<h2>${rs(P.title)}</h2><p>${rs(P.q)}</p><details class="plan"><summary>Uitleg</summary><p>${rs(P.why)}</p></details>`;}
 
 /* ---------- samen bieden ---------- */
-let SB={code:'',n:1,me:2,opp:'p',A:[],pass:false,dd:null,ddKey:'',sys:'uit'};
+let SB={code:'',n:1,me:2,opp:'p',A:[],pass:false,dd:null,ddKey:'',sys:''};
 const sbDealer=n=>(n-1)%4;
 function sbHands(code,n){if(SB.dag)return dagDeals(SB.dag)[(n-1)%12];const R=mulberry(hash('samen:'+code.trim().toLowerCase()+':'+n)),d=deck(R);return[0,1,2,3].map(i=>d.slice(i*13,i*13+13));}
 const sbAuc=()=>SB.A.map((b,i)=>({p:(sbDealer(SB.n)+i)%4,b}));
@@ -1921,14 +1933,14 @@ const sbTurn=()=>(sbDealer(SB.n)+SB.A.length)%4;
 function sbAdvance(){const H=sbHands(SB.code,SB.n);for(let i=0;i<60;i++){const A=sbAuc();if(aucDone(A))return;const p=sbTurn();if(side(p)===0)return;SB.A.push(SB.opp==='c'?choose(A,p,H[p])[0]:'P');}}
 function sbLink(forSeat){const q=new URLSearchParams({c:SB.code.trim(),n:SB.n,z:'NESW'[forSeat],o:SB.opp,y:SB.sys||'uit',a:SB.A.join('-')});return location.origin+location.pathname+'#samen?'+q.toString();}
 function sbFromHash(qs){const q=new URLSearchParams(qs);if(!q.get('c'))return;
- SB={...SB,code:q.get('c'),n:Math.max(1,+q.get('n')||1),me:q.get('z')==='N'?0:2,opp:q.get('o')==='c'?'c':'p',sys:q.get('y')==='basis'?'basis':'uit',A:(q.get('a')||'').split('-').filter(Boolean),pass:false};}
+ SB={...SB,code:q.get('c'),n:Math.max(1,+q.get('n')||1),me:q.get('z')==='N'?0:2,opp:q.get('o')==='c'?'c':'p',sys:normSys(q.get('y')),A:(q.get('a')||'').split('-').filter(Boolean),pass:false};}
 function sbSync(){const u='#samen?'+new URLSearchParams({c:SB.code.trim(),n:SB.n,z:'NESW'[SB.me],o:SB.opp,y:SB.sys||'uit',a:SB.A.join('-')}).toString();if(location.hash!==u)history.replaceState(null,'',u);}
 async function sbDD(){const key=SB.code+':'+SB.n;if(SB.ddKey===key||!wOk)return;SB.ddKey=key;SB.dd=null;
  const H=sbHands(SB.code,SB.n),out={};
  try{for(const t of [null,'S','H','D','C']){let best=0;for(const d of [0,2]){const r=await call({op:'solve',H,T:t,first:(d+1)%4,table:[]});best=Math.max(best,13-Math.max(...r.map(x=>x.sc)));}out[t||'N']=best;}
   SB.dd=out;}catch(e){SB.dd={err:true};}
  if(view==='samen')renderSamen();}
-function compAuc(H,dealer){const A=[];for(let i=0;i<60&&!aucDone(A);i++){const p=(dealer+A.length)%4;A.push({p,b:choose(A,p,H[p])[0]});}return A;}
+function compAuc(H,dealer){const A=[],prev=BSYS;BSYS="nbb";try{for(let i=0;i<60&&!aucDone(A);i++){const p=(dealer+A.length)%4;A.push({p,b:choose(A,p,H[p])[0]});}}finally{BSYS=prev;}return A;}
 function renderSamen(){
  const el=$('samen');
  if(!SB.code){el.innerHTML=`<h2>Samen bieden</h2>
@@ -1940,12 +1952,12 @@ function renderSamen(){
   <label class="f">Je naam (voor de stand)<input id="sbname" value="${esc(DG.name)}" maxlength="14" autocomplete="off"></label>
   <label class="f">Hoe<select id="sbmode"><option value="live"${SB.live!==false&&SUPA.url?' selected':''}${SUPA.url?'':' disabled'}>live, allebei online</option><option value="link"${SB.live===false||!SUPA.url?' selected':''}>via links</option></select></label>
   <label class="f">Tegenstanders<select id="sbopp"><option value="p"${SB.opp==='p'?' selected':''}>passen altijd</option><option value="c"${SB.opp==='c'?' selected':''}>computer biedt mee</option></select></label>
-  <label class="f">Systeem (voor de tip en de computer)<select id="sbsys"><option value="uit"${SB.sys!=='basis'?' selected':''}>uitgebreid</option><option value="basis"${SB.sys==='basis'?' selected':''}>spiekbriefje</option></select></label>
+  <label class="f">Jullie systeemkaart<select id="sbsys">${['nbb','2o1','basis'].map(k=>`<option value="${k}"${normSys(SB.sys||S.sys)===k?' selected':''}>${SYSN[k]}</option>`).join('')}</select></label>
   <label class="f">Spel<input id="sbn" inputmode="numeric" size="4" value="${SB.n}"></label><button class="btn pri" data-a="sbstart">Start</button></div>
   <p class="sm"><strong>Dagtoernooi samen:</strong> jullie spelen live de twaalf spellen van vandaag als Noord-Zuid tegen de computer. Jullie komen als paar in de stand van het dagtoernooi, bijvoorbeeld 'Anna & Bert'. De computer biedt dan altijd mee, met het uitgebreide systeem.</p>
   <p class="sm">Met dezelfde code en hetzelfde spelnummer krijgen jullie altijd dezelfde kaarten. Kies 'passen altijd' om rustig jullie eigen bieden te oefenen, of laat de computer meebieden voor de oefening met tussenbiedingen. Het werkt op vertrouwen: wie de link verandert, kan ook de andere hand zien.</p>`;return;}
  const H=sbHands(SB.code,SB.n),dealer=sbDealer(SB.n),A=sbAuc(),done=aucDone(A),turn=sbTurn(),me=SB.me,pt=pard(me);
- const head=`<div class="top"><div><h2>${SB.dag?`Dagtoernooi samen · spel ${SB.n} van 12`:`Samen bieden · spel ${SB.n}`}</h2><p class="sm" style="margin:0">Code ${esc(SB.code)} · jij zit ${SEAT[me]}, partner ${SEAT[pt]} · gever ${SEAT[dealer]} · tegenstanders ${SB.opp==='c'?'bieden mee':'passen'} · systeem ${SB.sys==='basis'?'spiekbriefje':'uitgebreid'}. ${vulTxt(SB.dag?vulOf(SB.n):null)}</p></div><button class="btn" data-a="sbquit">Andere code</button></div>`;
+ const head=`<div class="top"><div><h2>${SB.dag?`Dagtoernooi samen · spel ${SB.n} van 12`:`Samen bieden · spel ${SB.n}`}</h2><p class="sm" style="margin:0">Code ${esc(SB.code)} · jij zit ${SEAT[me]}, partner ${SEAT[pt]} · gever ${SEAT[dealer]} · tegenstanders ${SB.opp==='c'?'bieden mee':'passen'} · systeemkaart ${SYSN[normSys(SB.sys)]}. ${vulTxt(SB.dag?vulOf(SB.n):null)}</p></div><button class="btn" data-a="sbquit">Andere code</button></div>`;
  const {Ms}=infer(A);
  const log=A.map((x,i)=>x.b==='P'&&!Ms[i]?'':`<li><strong>${SEAT[x.p]} ${rs(bname(x.b))}</strong>${Ms[i]?': '+rs(fmtM(Ms[i])):''}</li>`).join('');
  if(SB.pass){el.innerHTML=head+`<div class="panel"><h3 style="margin-top:0">Geef het toestel aan ${SEAT[me]}</h3><p>${SEAT[pd(me)]}, niet kijken. ${SEAT[me]}: tik op de knop om je kaarten te zien.</p><button class="btn pri" data-a="sbshow">Ik ben ${SEAT[me]}</button></div>`;return;}
@@ -1956,14 +1968,14 @@ function renderSamen(){
   const cs=x=>x?`${rs(x.level+den(x.trump))}${x.dbl?(x.dbl===2?'XX':'X'):''} door ${SEAT[x.decl]}`:'iedereen past';
   let made='';if(c&&SB.dd&&!SB.dd.err&&side(c.decl)===0){const tr=SB.dd[c.trump||'N'];made=` Met perfect spel haalt Noord-Zuid in ${rs(den(c.trump))} ${tr} slagen: ${tr>=6+c.level?'het contract is te maken':'dat is te weinig'}. De tabel geldt voor de beste leider van jullie twee.`;}
   box=`<div class="panel"><h3 style="margin-top:0">Eindcontract: ${cs(c)}</h3><p>${made}</p>${ddT}
-   <p>De computer biedt dit spel met ${SB.sys==='basis'?'het spiekbriefje':'het uitgebreide systeem'} zo: ${CA.map(x=>rs(bname(x.b))).join(' – ')}. Dat wordt ${cs(cc)}.</p>
+   <p>De computer biedt dit spel met ${SYSN.nbb} zo: ${CA.map(x=>rs(bname(x.b))).join(' – ')}. Dat wordt ${cs(cc)}.</p>
    ${dia(H,`<strong>${c?rs(c.level+den(c.trump)):'–'}</strong>${c?SEAT[c.decl]+' speelt':''}`)}
    <div class="row" style="margin-top:12px">${SB.live?`${c?`<button class="btn pri" data-a="lvplay">${LV.state&&LV.state.play?'Terug naar het spel':SB.dag?'Speel het spel':'Speel het samen uit'}</button>`:''}${SB.dag&&SB.n>=12?'<a class="btn" href="#toernooi">Naar de stand</a>':'<button class="btn" data-a="sbnext">Volgend spel</button>'}`:`<button class="btn pri" data-a="sbnext">Volgend spel</button><button class="btn" data-a="sbsend" data-z="${pt}">Stuur de uitslag naar ${SEAT[pt]}</button>${c?'<button class="btn" data-a="sbplay">Speel dit spel</button>':''}`}</div></div>`;
   sbDD();}
  else if(turn===me){const leg=new Set(legalB(A,me)),st=ast(A),minL=st.last?+st.last[0]:1,lv=[];
   for(let l=minL;l<=7;l++)lv.push(['C','D','H','S','N'].map(d=>{const b=l+d;return`<button class="btn bb1" data-sbb="${b}"${leg.has(b)?'':' disabled'}>${rs(bname(b))}</button>`;}).join(''));
   const hint=SB.hint&&!SB.dag?choose(A,me,H[me]):null;
-  box=`<p class="msg">Jouw beurt om te bieden.</p><div class="bb">${lv.join('')}</div><div class="row"><button class="btn" data-sbb="P">Pas</button><button class="btn" data-sbb="X"${leg.has('X')?'':' disabled'}>Doublet</button><button class="btn" data-sbb="XX"${leg.has('XX')?'':' disabled'}>Redoublet</button>${SB.dag?'':`<button class="btn" data-a="sbhint" aria-pressed="${!!SB.hint}">Tip</button>`}</div>${hint?`<div class="tip">${SB.sys==='basis'?'Het spiekbriefje zegt':'De computer zou bieden'}: <strong>${rs(bname(hint[0]))}</strong>. ${rs(hint[1])}</div>`:''}`;}
+  box=`<p class="msg">Jouw beurt om te bieden.</p><div class="bb">${lv.join('')}</div><div class="row"><button class="btn" data-sbb="P">Pas</button><button class="btn" data-sbb="X"${leg.has('X')?'':' disabled'}>Doublet</button><button class="btn" data-sbb="XX"${leg.has('XX')?'':' disabled'}>Redoublet</button>${SB.dag?'':`<button class="btn" data-a="sbhint" aria-pressed="${!!SB.hint}">Tip</button>`}</div>${hint?`<div class="tip">${SYSN[normSys(SB.sys)]} zegt: <strong>${rs(bname(hint[0]))}</strong>. ${rs(hint[1])}</div>`:''}`;}
  else if(SB.live){box=`<div class="panel"><h3 style="margin-top:0">${SEAT[turn]} is aan de beurt</h3><p>${side(turn)===side(me)?`Wachten tot je partner biedt…`:'De computer biedt…'}</p><p class="sm">Live verbonden met code ${esc(SB.code)}. ${LV.err?esc(LV.err):''}</p></div>`;}
  else{const link=sbLink(pt);
   box=`<div class="panel"><h3 style="margin-top:0">${SEAT[pt]} is aan de beurt</h3><p>Stuur deze link naar je partner. Daarmee ziet ${SEAT[pt]} zijn eigen hand en het bieden tot nu toe.</p>
@@ -1971,7 +1983,7 @@ function renderSamen(){
    <div class="row"><button class="btn pri" data-a="sbsend" data-z="${pt}">Delen of kopiëren</button><button class="btn" data-a="sbswap">Partner zit naast me</button></div>
    <p class="sm">Zitten jullie samen aan tafel, kies dan 'Partner zit naast me' en geef het toestel door.</p></div>`;}
  el.innerHTML=head+`<div class="two"><div><h3 style="margin-top:0">Jouw hand · ${SEAT[me]}</h3><div class="hand qh">${handRow(H[me])}</div><p class="sm">${hcp(H[me])} punten.</p>
-  ${aucTable(A,dealer,!done)}${log?`<ul class="blog">${log}</ul>`:''}</div><div>${box}</div></div>`;
+  ${aucTable(A,dealer,!done)}</div><div>${box}</div></div>`;
 }
 const pd=p=>pard(p);
 async function sbSend(z,done){const link=sbLink(z),txt=done?`Bridge-avond, samen bieden: de uitslag van spel ${SB.n}.`:`Bridge-avond, samen bieden: spel ${SB.n}. ${SEAT[z]}, jij bent aan de beurt.`;
@@ -2137,7 +2149,7 @@ async function lvPush(){if(!SB.live||!LV.state)return;const old=LV.v;
   if(r&&r.length){LV.v=old+1;}else await lvPull();}catch(e){LV.err='Verbinding verbroken, opnieuw proberen…';}}
 async function lvPull(){try{const r=await lvReq('GET',`?code=eq.${encodeURIComponent(lvKey())}&select=state,v`);if(r&&r.length&&r[0].v!==LV.v){LV.state=r[0].state;LV.v=r[0].v;lvApply();}LV.err='';}catch(e){LV.err='Verbinding verbroken, opnieuw proberen…';}}
 function lvPoll(){clearTimeout(LV.timer);if(!SB.live)return;LV.timer=setTimeout(async()=>{if(SB.live&&(view==='samen'||view==='samenspel')&&!LV.busy){LV.busy=true;await lvPull();LV.busy=false;}lvPoll();},1300);}
-function lvApply(){const s=LV.state;if(!s)return;SB.n=s.n;SB.opp=s.opp;SB.sys=s.sys||'uit';SB.dag=s.dag||null;SB.A=s.A.slice();
+function lvApply(){const s=LV.state;if(!s)return;SB.n=s.n;SB.opp=s.opp;SB.sys=s.sys||'nbb';SB.dag=s.dag||null;SB.A=s.A.slice();
  if(lvHost()&&s.dag&&aucDone(sbAuc())&&!contractOf(sbAuc()))lvRecord(null);
  /* de gastheer biedt en speelt voor de tegenstanders */
  if(lvHost()&&!aucDone(sbAuc())&&side(sbTurn())===1){sbAdvance();s.A=SB.A.slice();lvPush();}
@@ -2165,7 +2177,7 @@ function lvRecord(g){const s=LV.state;if(!s||!s.dag||!lvHost()||!SUPA.url)return
 
 /* ---------- toestand ---------- */
 let games={les:null,vrij:null,wed:null,ws:null,puz:null,dag:null,live:null},mode='les',view='lessen',li=0,tok=0;
-let S={kind:'mini',role:'decl',str:'sterk',deal:0,sys:'uit'};
+let S={kind:'mini',role:'decl',str:'sterk',deal:0,sys:(()=>{try{return localStorage.getItem('bridge-sys')||'nbb';}catch(e){return'nbb';}})()};
 let W={code:'',name:'',n:4,on:false,i:0,scores:[],extra:[]};
 let Q={t:'open',h:null,M:'H',pick:null,ok:0,n:0};
 let wi=0,WQ={};
@@ -2241,10 +2253,24 @@ function bidPanel(g){
  ${g.kind==='wed'?'<p class="sm">Wedstrijd: het advies staat uit, je kiest zelf.</p>':`<div class="tip"><strong>Advies: ${rs(a.level+den(a.t))}.</strong> ${rs(a.why.join(' '))}</div>`}
  <div class="row"><button class="btn pri" data-a="start">Begin met spelen</button>${g.kind==='vrij'?'<button class="btn" data-a="new">Ander spel</button>':''}</div>`;
 }
-function aucTable(A,dealer,open){const col=p=>(p+1)%4,rows=[];let row=['','','',''],c=col(dealer);
- for(const x of A){row[c]=`<td>${rs(bname(x.b))}</td>`;c++;if(c===4){rows.push(row);row=['','','',''];c=0;}}
+let AMS=null;
+function aucTable(A,dealer,open){const col=p=>(p+1)%4,rows=[];let row=['','','',''],c=col(dealer);let Ms=[];try{Ms=infer(A).Ms;}catch(e){}
+ const art=i=>Ms[i]&&Ms[i].art;
+ A.forEach((x,i)=>{row[c]=`<td><button class="ab${AMS===i?' on':''}" data-am="${i}" aria-label="${SEAT[x.p]} ${bname(x.b)}, tik voor de betekenis">${rs(bname(x.b))}${art(i)?'<sup>*</sup>':''}</button></td>`;c++;if(c===4){rows.push(row);row=['','','',''];c=0;}});
  if(open)row[c]=`<td><strong>?</strong></td>`;if(row.some(x=>x))rows.push(row);
- return `<div class="scroll"><table class="auc"><thead><tr><th>West</th><th>Noord</th><th>Oost</th><th>Zuid</th></tr></thead><tbody>${rows.map(r=>`<tr>${r.map(x=>x||'<td></td>').join('')}</tr>`).join('')}</tbody></table></div>`;}
+ const stars=A.map((x,i)=>art(i)?`<li><sup>*</sup> <strong>${SEAT[x.p]} ${rs(bname(x.b))}</strong>: ${rs(Ms[i].al)}.</li>`:'').join('');
+ const sel=AMS!=null&&A[AMS]?(()=>{const x=A[AMS],m=Ms[AMS],t=m?fmtM(m):'';return`<p class="amsel"><strong>${SEAT[x.p]} ${rs(bname(x.b))}</strong>: ${t?rs(t):x.b==='P'?'pas':x.b==='X'?'doublet':x.b==='XX'?'redoublet':'natuurlijk, geen bijzondere afspraak'}.${m&&!m.art&&!m.al&&!isCall(x.b)?' <span class="sm">Natuurlijk bod.</span>':''} <span class="sm">(${SYSN[sysOf(x.p)]})</span></p>`;})():'';
+ return `<div class="scroll"><table class="auc"><thead><tr><th>West</th><th>Noord</th><th>Oost</th><th>Zuid</th></tr></thead><tbody>${rows.map(r=>`<tr>${r.map(x=>x||'<td></td>').join('')}</tr>`).join('')}</tbody></table></div>${stars?`<ul class="alrt">${stars}</ul>`:''}${sel||(A.length?'<p class="sm">Tik op een bod voor de betekenis. Een * is een conventie (alert).</p>':'')}`;}
+function sysSel(){return `<div class="syssel"><span class="sm">Jouw systeemkaart (ook die van je partner):</span><div class="seg" role="group" aria-label="Jouw systeemkaart">${['nbb','2o1','basis'].map(k=>`<button data-sys="${k}" aria-pressed="${mySys()===k}">${SYSN[k]}</button>`).join('')}</div>
+ <details class="leer"><summary>Systeemkaarten bekijken</summary>${sysCard(mySys())}${mySys()!=='nbb'?`<h4>De tegenstanders: ${SYSN.nbb}</h4>${sysCard('nbb')}`:'<p class="sm">De tegenstanders spelen dezelfde kaart.</p>'}</details></div>`;}
+function sysCard(k){const B=k==='basis',G=k==='2o1';
+ const L=[['Openingen',['1♣: 12–19, drie of meer klaveren','1♦: 12–19, vier of meer ruiten','1♥/1♠: 12–19, vijf of meer','1SA: 15–17, evenwichtig',B?'2♣*: sterk, 22+ punten, partner mag niet passen':'2♣*: sterk, 20+ punten of 23+ evenwichtig','2♦/2♥/2♠: zwak, 6–10 punten met een goede zeskaart',B?'2SA: 20–21, evenwichtig':'2SA: 20–22, evenwichtig','3-niveau: zwak, zevenkaart']],
+  ['Antwoorden op 1♥/1♠',['2 in de kleur: 6–9 met drie kaarten steun','3 in de kleur: 10–12 met steun, uitnodigend','4 in de kleur: 13+ met steun',G?'1SA: 6–11, geen steun':'1SA: 6–9, geen steun, niet forcing',G?'Nieuwe kleur op 2-niveau: 12+, manchforcing (2 over 1)':'Nieuwe kleur op 2-niveau: 10+, één ronde forcing',...(B?[]:['2SA*: Jacoby, vier kaarten steun, 13+, manchforcing','Splinter*: sprong in een korte kleur, steun en 13–15'])]],
+  ['Op 1SA',B?['2♣, 2♦, 2♥, 2♠: natuurlijk, om te spelen','2SA: 8–9 uitnodigend, 3SA: 10–15']:['2♣*: Stayman, vraagt naar een vierkaart hoog','2♦*/2♥*: Jacoby-transfer naar harten/schoppen','2SA: 8–9 uitnodigend, 3SA: 10–15']],
+  ['Op 2♣',[B?'2♦: wachtbod':'2♦*: wachtbod','2♥/2♠/3♣/3♦: 8+ punten met een vijfkaart','2SA: 8+ evenwichtig']],
+  ['Slem',B?['Klein slem direct bij 33+ samen']:['4SA*: Blackwood 1430: 5♣ = 1 of 4, 5♦ = 0 of 3, 5♥ = 2 zonder, 5♠ = 2 met troefvrouw']],
+  ['Tegen een opening',B?['Volgbod: 8–16 met een vijfkaart met twee honneurs','1SA: 15–18 met stopper','Doublet: informatiedoublet, 12+ en kort in hun kleur']:['Volgbod: 8–17 met een vijfkaart (op 2-niveau 10+)','Sprongvolgbod: zwak, zeskaart en 6–10','1SA: 15–18 met stopper (in de laatste hand 11–14)','Doublet: informatiedoublet','Michaels*: 2 in hun kleur = vijf-vijf (hoge kleuren, of de andere hoge en een lage)','2SA*: Unusual, de twee laagste ongenoemde kleuren','Negatief doublet na een volgbod']]];
+ return `<div class="scard">${L.map(([h,xs])=>`<div><h4>${h}</h4><ul>${xs.map(x=>`<li>${rs(x)}</li>`).join('')}</ul></div>`).join('')}</div><p class="sm">* = conventie: de tegenstanders mogen vragen wat het betekent, en de site toont het onder het bieden.</p>`;}
 function auctionPanel(g){
  const A=g.auc.A,turn=(g.auc.dealer+A.length)%4,done=g.phase!=='auction';
  const {Ms}=infer(A);
@@ -2252,11 +2278,11 @@ function auctionPanel(g){
  let box='';
  if(!done&&turn===g.me){const leg=new Set(legalB(A,g.me)),st=ast(A),minL=st.last?+st.last[0]:1;
   const lv=[];for(let l=minL;l<=7;l++)lv.push(`${['C','D','H','S','N'].map(d=>{const b=l+d;return`<button class="btn bb1" data-bid="${b}"${leg.has(b)?'':' disabled'}>${rs(bname(b))}</button>`;}).join('')}`);
-  box=`<p class="msg">Jouw beurt om te bieden.</p><div class="bb">${lv.join('')}</div><div class="row"><button class="btn" data-bid="P">Pas</button><button class="btn" data-bid="X"${leg.has('X')?'':' disabled'}>Doublet</button>${leg.has('XX')?'<button class="btn" data-bid="XX">Redoublet</button>':''}<button class="btn" data-a="bhint" aria-pressed="${!!g.bhint}">Tip</button></div>${g.bhint?`<div class="tip">Het spiekbriefje zegt: <strong>${rs(bname(choose(A,g.me,g.orig[g.me])[0]))}</strong>. ${rs(choose(A,g.me,g.orig[g.me])[1])}</div>`:''}`;}
+  box=`<p class="msg">Jouw beurt om te bieden.</p><div class="bb">${lv.join('')}</div><div class="row"><button class="btn" data-bid="P">Pas</button><button class="btn" data-bid="X"${leg.has('X')?'':' disabled'}>Doublet</button>${leg.has('XX')?'<button class="btn" data-bid="XX">Redoublet</button>':''}<button class="btn" data-a="bhint" aria-pressed="${!!g.bhint}">Tip</button></div>${g.bhint?`<div class="tip">${SYSN[mySys()]} zegt: <strong>${rs(bname(choose(A,g.me,g.orig[g.me])[0]))}</strong>. ${rs(choose(A,g.me,g.orig[g.me])[1])}</div>`:''}`;}
  else if(!done)box=`<p class="msg">${SEAT[turn]} denkt na…</p>`;
  return `<h3 style="margin-top:0">Bieden</h3><p class="sm">Gever: ${SEAT[g.auc.dealer]}. ${vulTxt(g.vul)}</p>
  ${aucTable(A,g.auc.dealer,!done)}
- ${log?`<ul class="blog">${log}</ul>`:''}${box}
+ ${box}${g.kind==='les'||g.kind==='ws'||g.kind==='puz'?'':sysSel()}
  ${g.phase==='passout'?`<p class="msg">Iedereen past. Dit spel wordt niet gespeeld.</p><div class="row"><button class="btn pri" data-a="${g.kind==='dag'?'dnext':'new'}">${g.kind==='dag'?'Volgend spel':'Nieuw spel'}</button></div>`:''}`;
 }
 function anaHtml(g){
@@ -2313,9 +2339,9 @@ function renderLesson(){
 }
 function renderVrij(){
  $('vrijsets').innerHTML=`<div class="seg" role="group" aria-label="Soort spel"><button data-set="kind:mini" aria-pressed="${S.kind==='mini'}">Minibridge</button><button data-set="kind:bied" aria-pressed="${S.kind==='bied'}">Met bieden</button></div>
- ${S.kind==='bied'?`<div class="seg" role="group" aria-label="Biedsysteem"><button data-set="sys:basis" aria-pressed="${S.sys==='basis'}">Spiekbriefje</button><button data-set="sys:uit" aria-pressed="${S.sys!=='basis'}">Uitgebreid</button></div>`:''}
+ 
  ${S.kind==='mini'?`<div class="seg" role="group" aria-label="Jouw rol"><button data-set="role:decl" aria-pressed="${S.role==='decl'}">Ik ben leider</button><button data-set="role:def" aria-pressed="${S.role==='def'}">Ik verdedig</button></div>`:''}`;
- $('vrijuitleg').textContent=S.kind==='bied'?(S.sys==='basis'?'Je zit Zuid en biedt met het spiekbriefje. De computer biedt voor de andere drie.':'Je zit Zuid. De computer biedt voor de andere drie met het uitgebreide systeem: het spiekbriefje plus 2 over 1 (manchforcing), Stayman, transfers, Jacoby 2SA, splinter, Blackwood (1430), Michaels en Unusual 2SA.')+' Wie het contract wint, speelt. Hebben jullie het contract, dan speel jij beide handen.':S.role==='def'?'Minibridge met een geschud spel. Noord-Zuid heeft de meeste punten en Zuid speelt. Jij zit West, komt uit en verdedigt samen met de computer als partner.':'Minibridge met een geschud spel. Jullie kant heeft altijd de meeste punten: jij speelt Zuid en de dummy, de computer speelt Oost en West.';
+ $('vrijuitleg').textContent=S.kind==='bied'?`Je zit Zuid. Jij en je partner Noord spelen jouw systeemkaart (${SYSN[mySys()]}); Oost en West spelen ${SYSN.nbb}, het gebruikelijke systeem van de Nederlandse Bridge Bond. Je kiest je kaart onder het bieden.`+' Wie het contract wint, speelt. Hebben jullie het contract, dan speel jij beide handen.':S.role==='def'?'Minibridge met een geschud spel. Noord-Zuid heeft de meeste punten en Zuid speelt. Jij zit West, komt uit en verdedigt samen met de computer als partner.':'Minibridge met een geschud spel. Jullie kant heeft altijd de meeste punten: jij speelt Zuid en de dummy, de computer speelt Oost en West.';
 }
 /* ---------- workshops: spel en weergave ---------- */
 const card1=t=>({s:t[0],r:RANKS.indexOf(t[1])+2});
@@ -2411,7 +2437,8 @@ document.addEventListener('click',async e=>{
  const gw=e.target.closest('[data-gow]');if(gw){const i=WS.findIndex(x=>x.id===gw.dataset.gow);if(i>=0)wi=i;return;}
  const b=e.target.closest('button');if(!b)return;const g=cur(),ds=b.dataset;
  if(ds.th){const i=ds.th.indexOf(':'),k=ds.th.slice(0,i),v=ds.th.slice(i+1);TH[k]=v==='true'?true:v==='false'?false:v;thSave();renderTheme();render();if(view==='bieden'){renderQ();renderCQ();}return;}
- if(ds.am!==undefined&&g){g.amSel=g.amSel===+ds.am?null:+ds.am;renderStatus();return;}
+ if(ds.am!==undefined){AMS=AMS===+ds.am?null:+ds.am;if(view==='samen')renderSamen();else if(view==='bieden')renderCQ();else if(view==='workshops'&&typeof renderWsDeal==='function'){renderWsDeal();}if(g)renderStatus();return;}
+ if(ds.sys){S.sys=ds.sys;try{localStorage.setItem('bridge-sys',ds.sys);}catch(e){}if(!SB.live)SB.sys=ds.sys;CQ.h=null;renderVrij();if(view==='samen')renderSamen();if(view==='bieden')renderCQ();render();flow();return;}
  if(ds.pk!==undefined&&g){g.peek=g.peek===+ds.pk?null:+ds.pk;render();return;}
  if(ds.wy!==undefined&&g){g.why=g.why===+ds.wy?null:+ds.wy;renderStatus();return;}
  if(ds.dsc){DG.scope=ds.dsc;DG.rows={};renderDag();if(games.dag)renderDagInfo();return;}
@@ -2447,7 +2474,7 @@ document.addEventListener('click',async e=>{
  else if(a==='pzplay'){tok++;games.puz=pzGame(dayKey(PO));route();$('playgrid').scrollIntoView({behavior:'smooth',block:'start'});}
  else if(a==='pzshare'){const k=dayKey(PO),A=pzLoad()[k]||{},T1=telQ(k),B=bidQ(k),P=pzOf(k);const sq=[A.t===T1.ans,A.b===B.ans,A.s===String(P.k)].map(x=>x?'🟩':'🟥').join('');const txt=`Bridge-avond dagpuzzel ${dayLabel(k)}: ${sq}`,url=location.origin+location.pathname+'#puzzel';
   try{if(navigator.share){await navigator.share({text:txt,url});return;}}catch(err){if(err&&err.name==='AbortError')return;}try{await navigator.clipboard.writeText(txt+'\n'+url);b.textContent='Gekopieerd';}catch(err){b.textContent=txt;}}
- else if(a==='sbstart'){const c=$('sbcode').value.trim();if(!c){$('sbcode').focus();return;}SB={...SB,code:c,me:+$('sbme').value,opp:$('sbopp').value,sys:$('sbsys').value,n:Math.max(1,parseInt($('sbn').value)||1),A:[],pass:false,hint:false,live:$('sbmode').value==='live'&&!!SUPA.url,dag:null};if($('sbset').value==='dag'&&SUPA.url){Object.assign(SB,{dag:dayKey(0),live:true,opp:'c',sys:'uit'});}
+ else if(a==='sbstart'){const c=$('sbcode').value.trim();if(!c){$('sbcode').focus();return;}SB={...SB,code:c,me:+$('sbme').value,opp:$('sbopp').value,sys:$('sbsys').value,n:Math.max(1,parseInt($('sbn').value)||1),A:[],pass:false,hint:false,live:$('sbmode').value==='live'&&!!SUPA.url,dag:null};if($('sbset').value==='dag'&&SUPA.url){Object.assign(SB,{dag:dayKey(0),live:true,opp:'c'});}
  {const nm=$('sbname').value.trim().slice(0,30);if(nm&&nm!==DG.name){DG.name=nm;try{localStorage.setItem('bridge-naam',nm);}catch(e){}}}
 if(SB.live){renderSamen();lvStart();}else{sbAdvance();sbSync();renderSamen();}}
  else if(a==='lvplay'){LV.hold=false;if(LV.state&&!LV.state.play){LV.state.play=true;LV.state.seq=[];lvPush();}lvApply();}
