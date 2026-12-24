@@ -225,7 +225,7 @@ let WK2=null;const callC=msg=>WK2&&!self.__CALL__?new Promise((res,rej)=>{const 
 const call=msg=>self.__CALL__?self.__CALL__(msg):new Promise((res,rej)=>{const id=++rid;reqs.set(id,{res,rej});WK.postMessage({...msg,id});});
 
 function rangesOf(g){
- if(g.auc){const {I}=infer(g.auc.A);return I.map(t=>({lo:t.lo,hi:t.hi,len:t.len}));}
+ if(g.auc){const {I}=infer(g.auc.A);return I.map((t,q)=>({lo:t.lo,hi:t.hi,len:t.len,max:maxOf(g.auc.A,q)}));}
  return g.orig.map(h=>{const x=hcp(h);return{lo:x-1,hi:x+1};});
 }
 function simInput(g,p){
@@ -237,16 +237,21 @@ function simInput(g,p){
  const goal=side(p)===side(g.decl)?need-won:(totOf(g)+1-need)-won;
  const wed=g.kind==='wed';
  return{op:'sim',H,unk,counts:g.hands.map(h=>h.length),voids,playedBy,played:g.played.slice(),ranges:rangesOf(g),T:g.trump,
-  first:g.trick.length?g.trick[0].p:p,table:g.trick.map(x=>x.c),goal,n:wed?12:24,ms:wed?60000:1400,seed:hash(g.seed+'/'+g.played.length+'/'+p)};
+  first:g.trick.length?g.trick[0].p:p,table:g.trick.map(x=>x.c),goal,sig:readSignals(g).map(x=>({...x,w:x.q===g.me&&g.kind!=='live'&&!(g.kind==='vrij'&&false)?.5:.85})),n:wed?12:36,ms:wed?60000:1500,seed:hash(g.seed+'/'+g.played.length+'/'+p)};
 }
+/* twee rekenmodules tegelijk: elk de helft van de verdelingen */
+async function simBoth(inp){if(!WK2||self.__CALL__&&!self.__TWO__)return call(inp);const h=Math.ceil(inp.n/2);
+ const [a,b]=await Promise.all([call({...inp,n:h}),callC({...inp,n:inp.n-h,seed:(inp.seed^0x9e3779b9)>>>0})]);
+ const o={n:a.n+b.n,tot:{},sum:{},mk:{}};for(const r of [a,b])for(const f of ['tot','sum','mk'])for(const k in r[f])o[f][k]=(o[f][k]||0)+r[f][k];return o;}
 async function botCard(g,p){
  const sc=g.script&&g.script[g.played.length];if(sc){const c=g.hands[p].find(x=>K(x)===sc);if(c&&legal(g,p).some(x=>same(x,c)))return c;}
  const rule=ruleBot(g,p);
  if((S.str!=='sterk'&&g.kind!=='wed'&&g.kind!=='dag')||!wOk||(g.fixed&&!g.played.length))return rule;
  const leg=legal(g,p);if(leg.length===1)return leg[0];
- try{const r=await call(simInput(g,p));if(!r||r.n<2)return rule;
+ try{const r=await simBoth(simInput(g,p));if(!r||r.n<2)return rule;
   const v=c=>(r.tot[K(c)]??-1e9)/r.n;let best=-1e9;for(const c of leg)best=Math.max(best,v(c));
   const top=leg.filter(c=>v(c)>=best-1e-9);
+  const sg=sigPick(g,p,top);if(sg)return sg;
   return top.find(c=>same(c,rule))||top.sort((a,b)=>a.r-b.r)[0];
  }catch(e){return rule;}
 }
@@ -545,7 +550,7 @@ function auctionFlow(g){
  const my=++tok,A=g.auc.A;
  if(aucDone(A)){const c=contractOf(A);if(!c){g.phase='passout';if(g.kind==='dag')dagRecord(g);}else Object.assign(g,{level:c.level,trump:c.trump,dbl:c.dbl,decl:c.decl,dummy:pard(c.decl),turn:(c.decl+1)%4,phase:'play'});render();flow();return;}
  const p=(g.auc.dealer+A.length)%4;if(p===g.me){render();return;}
- setTimeout(()=>{if(my!==tok)return;const[b]=choose(A,p,g.orig[p]);A.push({p,b});render();auctionFlow(g);},650);
+ setTimeout(async()=>{if(my!==tok)return;const[b]=await chooseSim(A,p,g.orig[p],g.vul);if(my!==tok)return;A.push({p,b});render();auctionFlow(g);},650);
 }
 
 /* ---------- tekenen ---------- */
@@ -604,6 +609,7 @@ function sysCard(k){const B=k==='basis',G=k==='2o1';
   ['Antwoorden op 1♥/1♠',['2 in de kleur: 6–9 met drie kaarten steun','3 in de kleur: 10–12 met steun, uitnodigend','4 in de kleur: 13+ met steun',G?'1SA: 6–11, geen steun':'1SA: 6–9, geen steun, niet forcing',G?'Nieuwe kleur op 2-niveau: 12+, manchforcing (2 over 1)':'Nieuwe kleur op 2-niveau: 10+, één ronde forcing',...(B?[]:['2SA*: Jacoby, vier kaarten steun, 13+, manchforcing','Splinter*: sprong in een korte kleur, steun en 13–15'])]],
   ['Op 1SA',B?['2♣, 2♦, 2♥, 2♠: natuurlijk, om te spelen','2SA: 8–9 uitnodigend, 3SA: 10–15']:['2♣*: Stayman, vraagt naar een vierkaart hoog','2♦*/2♥*: Jacoby-transfer naar harten/schoppen','2SA: 8–9 uitnodigend, 3SA: 10–15']],
   ['Op 2♣',[B?'2♦: wachtbod':'2♦*: wachtbod','2♥/2♠/3♣/3♦: 8+ punten met een vijfkaart','2SA: 8+ evenwichtig']],
+  ['Uitkomen en seinen (computers)',['Uitkomen: hoogste van een reeks (H uit H-V-B), vierde van boven uit een lange kleur, hoog uit een doubleton, klein uit drie met een honneur','Op partners uitkomst: hoog = aanmoedigen (ik heb een honneur), laag = ontmoedigen','Als de leider een kleur speelt: lengtesein, hoog-laag = even aantal, laag = oneven','Eerste afgooi: een hoge kaart (7 of hoger) = deze kleur graag; anders laag uit een kleur zonder honneur','De computers lezen deze seinen, ook die van jou']],
   ['Slem',B?['Klein slem direct bij 33+ samen']:['4SA*: Blackwood 1430: 5♣ = 1 of 4, 5♦ = 0 of 3, 5♥ = 2 zonder, 5♠ = 2 met troefvrouw']],
   ['Tegen een opening',B?['Volgbod: 8–16 met een vijfkaart met twee honneurs','1SA: 15–18 met stopper','Doublet: informatiedoublet, 12+ en kort in hun kleur']:['Volgbod: 8–17 met een vijfkaart (op 2-niveau 10+)','Sprongvolgbod: zwak, zeskaart en 6–10','1SA: 15–18 met stopper (in de laatste hand 11–14)','Doublet: informatiedoublet','Michaels*: 2 in hun kleur = vijf-vijf (hoge kleuren, of de andere hoge en een lage)','2SA*: Unusual, de twee laagste ongenoemde kleuren','Negatief doublet na een volgbod']]];
  return `<div class="scard">${L.map(([h,xs])=>`<div><h4>${h}</h4><ul>${xs.map(x=>`<li>${rs(x)}</li>`).join('')}</ul></div>`).join('')}</div><p class="sm">* = conventie: de tegenstanders mogen vragen wat het betekent, en de site toont het onder het bieden.</p>`;}
@@ -854,6 +860,6 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('playgrid').class
 addEventListener('hashchange',()=>{if($('playgrid').classList.contains('fs'))setFs(false);route();});
 const hot=window.claude?.hot;
 hot?.snapshot(()=>({games,li,Q,S,W,wi,WQ,SB,PO}));
-if(self.__TEST__)self.__TEST__({LES,parse,ruleBot,winner,legal,newGame,lessonGame,freeGame,miniDeal,advice,sure,deck,K,hcp,suit,choose,infer,aucDone,contractOf,legalB,score,simInput,botCard,analyse,play,resolve,fmtM,ctx,setS:o=>Object.assign(S,o),games:()=>games,startWorker,statusHtml,WS,wsGame,renderWs,dagGame,dagDeals,renderDag,renderDagInfo,dagRecord,dagLoad,DG:()=>DG,ddTab,chanceAna,chanceHtml,mpOf,renderPuz,renderPuzDeal,pzGame,telQ,bidQ,dayKey,pzOf,PUZ,renderSamen,sbHands,sbAdvance,SB:()=>SB,setSB:o=>Object.assign(SB,o),sbDD,compAuc,ORD,fanT,renderWsDeal,setWi:x=>{wi=x},renderTable,renderLesson,renderWed,renderVrij,route,wedGame,W:()=>W,G:o=>Object.assign(games,o),loc:()=>location,openLead,stop,isBal});
+if(self.__TEST__)self.__TEST__({chooseSim,LES,parse,ruleBot,winner,legal,newGame,lessonGame,freeGame,miniDeal,advice,sure,deck,K,hcp,suit,choose,infer,aucDone,contractOf,legalB,score,simInput,botCard,analyse,play,resolve,fmtM,ctx,setS:o=>Object.assign(S,o),games:()=>games,startWorker,statusHtml,WS,wsGame,renderWs,dagGame,dagDeals,renderDag,renderDagInfo,dagRecord,dagLoad,DG:()=>DG,ddTab,chanceAna,chanceHtml,mpOf,renderPuz,renderPuzDeal,pzGame,telQ,bidQ,dayKey,pzOf,PUZ,renderSamen,sbHands,sbAdvance,SB:()=>SB,setSB:o=>Object.assign(SB,o),sbDD,compAuc,ORD,fanT,renderWsDeal,setWi:x=>{wi=x},renderTable,renderLesson,renderWed,renderVrij,route,wedGame,W:()=>W,G:o=>Object.assign(games,o),loc:()=>location,openLead,stop,isBal});
 else{if(self.__DBG__)self.__DBG__(()=>({view,SB,LV,g:games.live}));hot?.ready?hot.ready(start):start(hot?.data??{});}
 }

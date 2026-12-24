@@ -40,3 +40,9 @@ De uitslagen van het dagtoernooi gaan naar een Supabase-database. Maak een proje
 ## Als app op je telefoon
 
 `manifest.webmanifest`, `sw.js` en de icoontjes in de hoofdmap maken van de site een installeerbare app die ook offline werkt. Pas bij grote wijzigingen in `sw.js` de cachenaam aan.
+
+## Hoe de computers spelen
+
+- Afspelen en tegenspel: bij elke kaart deelt de computer de onbekende kaarten op ongeveer 36 manieren, verdeeld over twee rekenmodules. Hij kiest alleen verdelingen die passen bij het bieden (punten, minimale en maximale kleurlengtes) en, met een zekere kans, bij de seinen in het tegenspel. Elke verdeling wordt met DDS uitgerekend.
+- Seinen: uitkomen volgens afspraak, aanmoedigen/ontmoedigen op partners uitkomst, lengtesein als de leider een kleur speelt, en een hoge eerste afgooi voor een gewenste kleur. Seinen van computers gelden voor 85%, die van de speler voor 50%.
+- Bieden: vuistregels per systeemkaart (`bid2.js`). Bij twijfel (meebieden met een fit, manche of niet) rekent de computer ongeveer 20 proefverdelingen door en kiest het bod met de beste verwachte score (`chooseSim`, `bsim` in `worker.js`).

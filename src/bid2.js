@@ -163,3 +163,60 @@ function rule20(h){const pts=hcp(h);if(pts<10||pts>11)return null;const L=DIA.ma
 /* verdelingspunten bij een fit: de lange hand telt lengte, de korte hand korte kleuren */
 function distPts(h,t,pi){if(!t||t==='N')return 0;const mine=Ln(h,t),his=(pi&&pi.len[t])||0;
  if(mine>his)return Math.max(0,mine-5);if(mine<3)return 0;let s=0;for(const x of DIA){if(x===t)continue;const L=Ln(h,x);s+=L===0?(mine>=4?5:3):L===1?(mine>=4?3:2):L===2?1:0;}return s;}
+/* wat iemand NIET kan hebben, afgeleid uit het bieden: maximale kleurlengtes */
+function maxOf(A,q){const mx={};const cap=(s,n)=>{mx[s]=Math.min(mx[s]??13,n);};
+ A.forEach((x,i)=>{if(x.p!==q||isCall(x.b))return;let c;try{c=ctx(A.slice(0,i),q);}catch(e){return;}const b=x.b;
+  if(c.k==='open'){if(b==='1N'||b==='2N'){for(const s of DIA)cap(s,5);}
+   else if(b==='1C'||b==='1D'){cap('S',4);cap('H',4);}
+   else if(+b[0]>=2&&b!=='2C'&&b[1]!=='N'){for(const s of DIA)if(s!==b[1])cap(s,4);}}
+  if(c.k==='resp'&&b==='1N'&&(c.op==='1H'||c.op==='1S')){cap(c.op[1],2);if(c.op==='1H')cap('S',3);}
+  const prev=A.slice(0,i).filter(y=>y.p===pard(q)&&!isCall(y.b));const our=A.slice(0,i).filter(y=>side(y.p)===side(q)&&!isCall(y.b));
+  if(b==='2D'&&our.length>=2&&our[our.length-1].b==='2C'&&our[our.length-2].b==='1N'){cap('H',3);cap('S',3);}});
+ return mx;}
+/* seinen in het tegenspel: wat de verdedigers met hun kaarten hebben laten zien */
+function readSignals(g){const out=[],seen=new Set();
+ for(let i=0;i<g.seq.length;i++){const t0=i-i%4;if(i===t0)continue;const x=g.seq[i],q=x.p;if(side(q)===side(g.decl))continue;
+  const led=g.seq[t0].c.s,c=x.c;if(c.r>10)continue;const before=g.seq.slice(0,t0).filter(y=>y.p===q&&y.c.s===c.s).map(y=>y.c.r);
+  const tr=g.seq.slice(t0,t0+4);if(tr.length===4&&winner(tr,g.trump).p===q)continue;
+  if(c.s===led){if(led===g.trump)continue;const key=q+':'+led;if(seen.has(key))continue;seen.add(key);
+   out.push({q,s:led,r:c.r,kind:g.seq[t0].p===pard(q)?'att':'cnt',before});}
+  else if(c.s!==g.trump){const key=q+':d';if(seen.has(key))continue;seen.add(key);out.push({q,s:c.s,r:c.r,kind:'dis',before});}}
+ return out;}
+/* seinen geven: kies uit kaarten die even goed zijn */
+function sigPick(g,p,top){if(side(p)===side(g.decl)||top.length<2)return null;const H=g.hands[p];
+ if(!g.trick.length)return leadPick(g,p,top);
+ const led=g.trick[0].c.s,ld=g.trick[0].p,spots=top.filter(c=>c.r<=10);
+ if(H.some(c=>c.s===led)){const f=spots.filter(c=>c.s===led);if(f.length<2)return null;f.sort((a,b)=>a.r-b.r);
+  const firstTime=!g.seq.some(x=>x.p===p&&x.c.s===led);if(!firstTime)return f[0];
+  let high;if(ld===pard(p))high=H.some(c=>c.s===led&&c.r>=12);else if(led!==g.trump){const orig=H.filter(c=>c.s===led).length+g.seq.filter(x=>x.p===p&&x.c.s===led).length;high=orig%2===0;}else return f[0];
+  return high?f[f.length-1]:f[0];}
+ const want=spots.filter(c=>c.s!==g.trump&&c.r>=7&&H.some(y=>y.s===c.s&&y.r>=12)).sort((a,b)=>b.r-a.r);
+ const discarded=g.seq.some((x,i)=>x.p===p&&i%4!==0&&x.c.s!==g.seq[i-i%4].c.s);if(want.length&&!discarded)return want[0];
+ const dull=spots.filter(c=>!H.some(y=>y.s===c.s&&y.r>=12)).sort((a,b)=>a.r-b.r);return dull[0]||null;}
+/* uitkomen volgens afspraak: hoogste van een reeks, vierde van boven, hoog uit een doubleton */
+function leadPick(g,p,top){const by={};for(const c of top)(by[c.s]=by[c.s]||[]).push(c);
+ const suits=Object.keys(by).sort((a,b)=>by[b].length-by[a].length);const s=suits[0],H=g.hands[p].filter(c=>c.s===s).sort((a,b)=>b.r-a.r),T=by[s];
+ const inTop=c=>c&&T.some(x=>same(x,c));
+ for(let i=0;i+1<H.length;i++){if(H[i].r>=10&&H[i+1].r===H[i].r-1&&(i===0||H[i-1].r!==H[i].r+1)){if(inTop(H[i]))return H[i];break;}}
+ if(H.length===2&&inTop(H[0]))return H[0];
+ if(H.length>=4&&inTop(H[3]))return H[3];
+ if(H.length===3&&H[0].r>=11&&inTop(H[2]))return H[2];
+ return null;}
+/* bieden met simulatie: bij twijfel een paar spellen doorrekenen */
+function doubtCands(A,p,h,base){if(sysOf(p)==='basis')return null;const st=ast(A);if(!st.last)return null;const {I,last}=infer(A),pi=I[pard(p)],pl=last[pard(p)]||{};
+ const leg=legalB(A,p),pts=hcp(h),fl=s=>Ln(h,s)+(pi.len[s]||0),fitS=DIA.filter(s=>fl(s)>=8).sort((a,b)=>fl(b)-fl(a)||RK[b]-RK[a]),c=new Set([base]);
+ if(side(st.lp)!==side(p)&&!st.dbl&&+st.last[0]<=3&&fitS.length){const t=fitS[0],b=cheap(A,t)+t;if(leg.includes(b)&&+b[0]<=4&&t!==st.last[1]){c.add('P');c.add(b);}}
+ const spoke=A.some(x=>x.p===p&&!isCall(x.b)),pSpoke=A.some(x=>x.p===pard(p)&&!isCall(x.b));
+ if(spoke&&pSpoke&&side(st.lp)===side(p)&&belowGame(st.last)&&!pl.f&&!gfOn(A,p)){const tot=pts+pi.lo;if(tot>=21&&tot<=27){const t=fitS.find(s=>majr(s))||'N',gb=(t==='N'?'3':'4')+t;if(leg.includes(gb)){c.add(gb);c.add('P');}}}
+ return c.size<2?null:[...c].filter(b=>b==='P'||leg.includes(b));}
+function candContract(A,p,b){return contractOf(A.concat([{p,b}]));}
+async function bsimBoth(m){if(!WK2||self.__CALL__)return call(m);const h=Math.ceil(m.n/2);const [a,b]=await Promise.all([call({...m,n:h}),callC({...m,n:m.n-h,seed:(m.seed^0x51ed27)>>>0})]);
+ const n=a.n+b.n;return{n,avg:a.avg.map((x,i)=>n?(x*a.n+b.avg[i]*b.n)/n:0)};}
+async function chooseSim(A,p,h,vul){const base=choose(A,p,h);if(!wOk)return base;let cands;try{cands=doubtCands(A,p,h,base[0]);}catch(e){return base;}if(!cands)return base;
+ const {I}=infer(A),H=[null,null,null,null];H[p]=h;
+ const msg={op:'bsim',H,unk:[0,1,2,3].filter(q=>q!==p),counts:[13,13,13,13],voids:[[],[],[],[]],playedBy:[[],[],[],[]],played:[],ranges:I.map((t,q)=>({lo:t.lo,hi:t.hi,len:t.len,max:maxOf(A,q)})),
+  cands:cands.map(b=>{const c=candContract(A,p,b);return c?{level:c.level,trump:c.trump,decl:c.decl,dbl:c.dbl}:null;}),vul:[!!(vul&&vul[0]),!!(vul&&vul[1])],n:20,ms:1800,seed:hash(A.map(x=>x.b).join('-')+'/'+p+'/'+h.map(K).join(''))};
+ let r;try{r=await bsimBoth(msg);}catch(e){return base;}if(!r||r.n<6)return base;
+ const sg=side(p)===0?1:-1,val=r.avg.map(x=>x*sg),bi=cands.indexOf(base[0]);let best=bi;val.forEach((v,i)=>{if(v>val[best]+30)best=i;});
+ if(best===bi)return base;const b=cands[best];
+ return[b,`Doorgerekend met ${r.n} proefverdelingen die passen bij het bieden: ${bname(b)} levert gemiddeld ${Math.round(val[best]-val[bi])} punten meer op dan ${bname(base[0])}.`];}

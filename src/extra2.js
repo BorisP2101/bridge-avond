@@ -60,7 +60,8 @@ function whyCard(g,i){const x=g.seq[i],c=x.c,p=x.p,t0=i-i%4,tr=g.seq.slice(t0,i)
  if(tr.length===2){if(pw&&lowest)return pre+'partner wint de slag al, dus de laagste kaart volstaat.';
   if(wins&&cheapest)return pre+'derde hand hoog, maar niet hoger dan nodig: de laagste kaart die de slag wint.';if(wins)return pre+'derde hand hoog.';if(lowest)return pre+'kan de slag niet winnen, dus de laagste kaart.';}
  if(tr.length===3){if(pw&&lowest)return pre+'partner wint al, dus de laagste kaart.';if(wins&&cheapest)return pre+'wint de slag met de laagste kaart die het kan.';if(lowest)return pre+'kan de slag niet winnen, dus de laagste kaart.';}
- if(def&&!wins&&!lowest)return pre+'een hogere kaart dan nodig: een seintje aan partner. Hoog-laag betekent aanmoedigen of een even aantal kaarten.';
+ if(def&&!wins&&!lowest)return pre+(tr[0].p===pard(p)?'een hoge kaart op partners uitkomst: aanmoedigen. Ik heb een honneur in deze kleur, speel hem maar door.':'een hoge kaart als de leider deze kleur speelt: lengtesein. Hoog-laag betekent een even aantal kaarten.');
+ if(def&&!wins&&lowest&&S.length>=1&&tr.length<3)return pre+(tr[0].p===pard(p)?'een lage kaart op partners uitkomst: ontmoedigen, ik heb hier geen honneur.':'de laagste kaart als de leider deze kleur speelt: lengtesein voor een oneven aantal.');
  if(!def&&!wins&&!lowest)return pre+'hij bewaart een kleine kaart om later naar de andere hand over te steken.';
  return pre+'een gewone kaart in deze kleur.';}
 /* ---------- statistieken uit je toernooispellen ---------- */
